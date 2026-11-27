@@ -499,3 +499,75 @@ body.dark .navbar {
     opacity: 1;
     visibility: visible;
 }
+
+.brand-copy strong {
+    display: flex;
+    align-items: center;
+    gap: 7px;          /* Spacing between NET and TOON */
+    font-size: 30px;   /* Increased brand font size */
+    line-height: 1.1;
+    font-weight: 800;
+}
+
+/* BRAND POSITIONING */
+.brand {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    text-align: center;
+    background: transparent !important;
+    padding: 18px 12px;
+}
+
+/* REMOVE HOVER BACKGROUND */
+.brand:hover,
+.brand:focus,
+.brand:active {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* CENTRE BRAND TEXT */
+.brand-copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    text-align: center;
+}
+
+/* NETTOON NAME */
+.brand-copy strong {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 30px;
+    line-height: 1.1;
+    font-weight: 800;
+}
+
+/* SUBTITLE */
+.brand-copy small {
+    display: block;
+    text-align: center;
+}
+
+/* NETTOON BRAND COLOURS */
+
+/* NET stays red in both modes */
+.brand-copy .net {
+    color: #e53935 !important;
+}
+
+/* TOON in light mode */
+.brand-copy .toon {
+    color: #000000 !important;
+}
+
+/* TOON in dark mode */
+[data-theme="dark"] .brand-copy .toon {
+    color: #facc15 !important;
+}

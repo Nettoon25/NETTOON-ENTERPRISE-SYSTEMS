@@ -6,32 +6,229 @@
 (function () {
   const KEY = 'nems-people-demo-v1';
 
-  const seed = {
-    people: [
-      {id:'P-0001',firstName:'Amara',lastName:'Wanjiku',email:'amara.wanjiku@example.test',phone:'+254 700 000 101',title:'Head of Product',department:'Product & Engineering',location:'Nairobi, Kenya',employmentType:'Full-time',status:'Active',startDate:'2026-03-02',manager:'',relationships:['Employee'],notes:'Leads product direction and delivery.',createdAt:'2026-03-02'},
-      {id:'P-0002',firstName:'Daniel',lastName:'Omondi',email:'daniel.omondi@example.test',phone:'+254 700 000 102',title:'Backend Engineer',department:'Backend',location:'Nairobi, Kenya',employmentType:'Full-time',status:'Active',startDate:'2026-04-15',manager:'P-0001',relationships:['Employee'],notes:'Platform services and API development.',createdAt:'2026-04-15',
-        professional:{specialization:'Backend engineering',experience:'API and platform development',skills:[{name:'TypeScript',level:'Advanced'},{name:'Node.js',level:'Advanced'},{name:'Express.js',level:'Intermediate'},{name:'PostgreSQL',level:'Intermediate'},{name:'REST API development',level:'Advanced'},{name:'Git',level:'Intermediate'}],projects:['NETTOON backend services'],certifications:[],qualifications:[],developmentGoals:'Expand microservices architecture and infrastructure expertise.'}},
-      {id:'P-0003',firstName:'Zuri',lastName:'Njeri',email:'zuri.njeri@example.test',phone:'+254 700 000 103',title:'Creator Partnerships Lead',department:'Content & Partnerships',location:'Nairobi, Kenya',employmentType:'Full-time',status:'Active',startDate:'2026-06-01',manager:'',relationships:['Employee'],notes:'Creator acquisition and partner relations.',createdAt:'2026-06-01'},
-      {id:'P-0004',firstName:'Ethan',lastName:'Kiptoo',email:'ethan.kiptoo@example.test',phone:'+254 700 000 104',title:'Finance Associate',department:'Finance & Administration',location:'Nairobi, Kenya',employmentType:'Contract',status:'Onboarding',startDate:'2026-11-24',manager:'',relationships:['Employee','Contractor'],notes:'Finance operations support.',createdAt:'2026-11-20'},
-      {id:'P-0005',firstName:'Nia',lastName:'Achieng',email:'nia.achieng@example.test',phone:'+254 700 000 105',title:'Visual Designer',department:'Brand & Creative',location:'Remote · Kenya',employmentType:'Part-time',status:'Active',startDate:'2026-08-10',manager:'P-0001',relationships:['Employee'],notes:'Brand systems and product design.',createdAt:'2026-08-10'},
-      {id:'P-0006',firstName:'Malik',lastName:'Mwangi',email:'malik.mwangi@example.test',phone:'+254 700 000 106',title:'Animation Advisor',department:'Content & Partnerships',location:'Remote',employmentType:'Advisor',status:'Active',startDate:'2026-09-01',manager:'P-0003',relationships:['Advisor'],notes:'Advises on animation industry strategy.',createdAt:'2026-09-01'}
-    ],
-    departments: [
-      {id:'D-001',name:'Product & Engineering',code:'PENG',description:'Product strategy and engineering leadership.',headId:'P-0001'},
-      {id:'D-002',name:'Frontend',code:'FE',description:'Frontend application engineering.',headId:''},
-      {id:'D-003',name:'Backend',code:'BE',description:'Backend services, APIs and infrastructure.',headId:'P-0002'},
-      {id:'D-004',name:'Content & Partnerships',code:'CONTENT',description:'Creator acquisition and partnerships.',headId:'P-0003'},
-      {id:'D-005',name:'Finance & Administration',code:'FIN',description:'Finance and administrative operations.',headId:''},
-      {id:'D-006',name:'Brand & Creative',code:'CREATIVE',description:'Brand, design and creative direction.',headId:'P-0005'}
-    ],
-    tasks: [
-      {id:'T-01',personId:'P-0004',title:'Issue engagement documentation',category:'Documentation',done:true},
-      {id:'T-02',personId:'P-0004',title:'Create system access request',category:'Access',done:false},
-      {id:'T-03',personId:'P-0004',title:'Share company policies',category:'Orientation',done:false},
-      {id:'T-04',personId:'P-0004',title:'Complete role orientation',category:'Orientation',done:false},
-      {id:'T-05',personId:'P-0004',title:'Confirm first-month objectives',category:'Performance',done:false}
-    ]
-  };
+
+const seed = {
+  people: [
+    {
+      id: 'P-0001',
+      firstName: 'Kevin',
+      lastName: 'Marcus',
+      email: 'nettoon254@gmail.com',
+      phone: '',
+      title: 'Chief Executive Officer',
+      department: '',
+      location: '',
+      employmentType: '',
+      status: 'Active',
+      startDate: '2024-04-11',
+      manager: '',
+      relationships: ['Director'],
+      notes: '',
+      createdAt: '2024-04-11'
+    },
+    {
+      id: 'P-0002',
+      firstName: 'Nasrisamie',
+      lastName: 'Simiyu',
+      email: 'simiyusamuel869@gmail.com',
+      phone: '',
+      title: 'Backend Lead',
+      department: 'Backend',
+      location: '',
+      employmentType: '',
+      status: 'Active',
+      startDate: '2026-04-15',
+      manager: '',
+      relationships: ['Employee', 'Shareholder'],
+      notes: '',
+      createdAt: '2026-04-15'
+    },
+    {
+      id: 'P-0003',
+      firstName: 'Sarah',
+      lastName: 'Musumba',
+      email: 'sarahachieng636@gmail.com',
+      phone: '',
+      title: 'Chief Operating Officer',
+      department: 'Finance & Administration',
+      location: '',
+      employmentType: '',
+      status: 'Active',
+      startDate: '2026-06-01',
+      manager: '',
+      relationships: ['Employee', 'Shareholder'],
+      notes: '',
+      createdAt: '2026-06-01'
+    },
+    {
+      id: 'P-0004',
+      firstName: 'Young',
+      lastName: 'Txx',
+      email: 'youngtxx1@gmail.com',
+      phone: '',
+      title: 'project Manager',
+      department: '',
+      location: '',
+      employmentType: '',
+      status: 'Active',
+      startDate: '2026-11-24',
+      manager: '',
+      relationships: ['Employee'],
+      notes: '',
+      createdAt: '2026-11-24'
+    },
+    {
+      id: 'P-0005',
+      firstName: 'Annastacia',
+      lastName: 'Mueni',
+      email: 'annastaciamueni380@gmail.com',
+      phone: '',
+      title: 'Visual Designer',
+      department: '',
+      location: '',
+      employmentType: '',
+      status: 'Active',
+      startDate: '2026-08-10',
+      manager: '',
+      relationships: ['Employee', 'Shareholder'],
+      notes: '',
+      createdAt: '2026-08-10'
+    },
+    {
+      id: 'P-0006',
+      firstName: 'Timothy',
+      lastName: 'Anamba',
+      email: 'timothyanamba2@gmail.com',
+      phone: '',
+      title: 'Frontend Developer',
+      department: 'Frontend',
+      location: '',
+      employmentType: '',
+      status: 'Active',
+      startDate: '2026-09-01',
+      manager: '',
+      relationships: ['Employee'],
+      notes: '',
+      createdAt: '2026-09-01'
+    },
+    {
+      id: 'P-0007',
+      firstName: 'Jacky',
+      lastName: 'Mokaya',
+      email: 'jackiemokaya931@gmail.com',
+      phone: '',
+      title: 'Cloud Lead',
+      department: '',
+      location: '',
+      employmentType: '',
+      status: 'Active',
+      startDate: '2026-11-27',
+      manager: '',
+      relationships: ['Employee'],
+      notes: '',
+      createdAt: '2026-11-27'
+    },
+    {
+      id: 'P-0008',
+      firstName: 'Arkwings',
+      lastName: 'Cyprians',
+      email: 'arkwingscyprianabala@gmail.com',
+      phone: '',
+      title: 'Backend Developer',
+      department: 'Frontend',
+      location: '',
+      employmentType: '',
+      status: 'Active',
+      startDate: '2026-11-27',
+      manager: '',
+      relationships: ['Employee'],
+      notes: '',
+      createdAt: '2026-11-27'
+    },
+    {
+      id: 'P-0009',
+      firstName: 'Kiema',
+      lastName: 'Junior',
+      email: 'kiema254@gmail.com',
+      phone: '',
+      title: 'Creator Onboarding lead',
+      department: 'Content & Partnerships',
+      location: '',
+      employmentType: '',
+      status: 'Active',
+      startDate: '2026-11-27',
+      manager: '',
+      relationships: ['Employee'],
+      notes: '',
+      createdAt: '2026-11-27'
+    },
+    {
+      id: 'P-0010',
+      firstName: 'Edgar',
+      lastName: 'Ilemut',
+      email: 'edgarilemut96@gmail.com',
+      phone: '',
+      title: 'HR',
+      department: 'Finance & Administration',
+      location: '',
+      employmentType: '',
+      status: 'Active',
+      startDate: '2026-11-27',
+      manager: '',
+      relationships: ['Employee'],
+      notes: '',
+      createdAt: '2026-11-27'
+    }
+  ],
+
+  departments: [
+    {
+      id: 'D-001',
+      name: 'Backend',
+      code: '',
+      description: 'Backend engineering, platform services and API development.',
+      headId: ''
+    },
+    {
+      id: 'D-002',
+      name: 'Brand & Creative',
+      code: '',
+      description: 'Brand identity, visual design and creative direction.',
+      headId: ''
+    },
+    {
+      id: 'D-003',
+      name: 'Content & Partnerships',
+      code: '',
+      description: 'Content operations, creator onboarding and partnerships.',
+      headId: ''
+    },
+    {
+      id: 'D-004',
+      name: 'Finance & Administration',
+      code: '',
+      description: 'Financial operations, human resources and administration.',
+      headId: ''
+    },
+    {
+      id: 'D-005',
+      name: 'Frontend',
+      code: '',
+      description: 'Frontend development and application interfaces.',
+      headId: ''
+    },
+    {
+      id: 'D-006',
+      name: 'Product & Engineering',
+      code: '',
+      description: 'Product strategy, engineering and technical operations.',
+      headId: ''
+    }
+  ],
+
+  tasks: []
+};
+
 
   let db;
   try {
