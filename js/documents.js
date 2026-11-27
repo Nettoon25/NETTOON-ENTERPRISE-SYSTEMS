@@ -80,3 +80,32 @@
   window.addEventListener('nems:state-change',()=>{if($('#page-content')&&location.hash==='#documents')render();});window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{db=JSON.parse(e.newValue);if(location.hash==='#documents')render();}catch(_){}}});window.addEventListener('nems:event',e=>{if(e.detail?.module!=='Document Repository'&&$('#page-content')&&location.hash==='#documents'&&tab==='activity')render();});
   window.NEMS_Documents={render,getSummary:summary,get records(){return db.records;},departmentCount(name){return active().filter(r=>r.department===name).length;},openDepartment(name){department=name;tab='all';query='';},resetDemo(){db=JSON.parse(JSON.stringify(seed));localStorage.setItem(KEY,JSON.stringify(db));render();}};
 })();
+
+await window.NEMSBinaryStore.put(nextKey, file);
+
+const stored = await window.NEMSBinaryStore.get(r.fileKey);
+
+if (stored?.blob) {
+    const url = URL.createObjectURL(stored.blob);
+    // Use the URL for the download.
+}
+
+async function downloadStoredDocument(fileKey, fileName) {
+    const stored = await window.NEMSBinaryStore.get(fileKey);
+
+    if (!stored?.blob) {
+        alert("The original file could not be found in local storage.");
+        return;
+    }
+
+    const url = URL.createObjectURL(stored.blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = fileName || stored.name || "download";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

@@ -1,47 +1,135 @@
-/* NEMS local binary storage — IndexedDB-backed blobs for profile images and repository files. */
+
 (function () {
-  const DB_NAME = 'nems-binary-storage-v1';
-  const STORE = 'blobs';
-  let dbPromise;
+  "use strict";
 
-  function open() {
-    if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB is not available in this browser.'));
-    if (dbPromise) return dbPromise;
-    dbPromise = new Promise((resolve, reject) => {
-      const request = indexedDB.open(DB_NAME, 1);
+  const DB_NAME = "nems-binary-storage";
+  const DB_VERSION = 1;
+  const STORE_NAME = "binary";
+
+  let databasePromise;
+
+  function openDatabase() {
+    if (databasePromise) return databasePromise;
+
+    databasePromise = new Promise((resolve, reject) => {
+      if (!("indexedDB" in window)) {
+        reject(new Error("IndexedDB is not supported by this browser."));
+        return;
+      }
+
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+
       request.onupgradeneeded = () => {
-        const database = request.result;
-        if (!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE, { keyPath: 'key' });
+        const db = request.result;
+
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME, { keyPath: "key" });
+        }
       };
+
       request.onsuccess = () => resolve(request.result);
-      request.onerror = () => { dbPromise = null; reject(request.error || new Error('Unable to open local binary storage.')); };
-      request.onblocked = () => reject(new Error('Local binary storage is blocked by another open tab. Close other NEMS tabs and retry.'));
+      request.onerror = () => reject(request.error);
+      request.onblocked = () => {
+        reject(new Error("NEMS binary storage is blocked by another connection."));
+      };
     });
-    return dbPromise;
+
+    return databasePromise;
   }
 
-  function transaction(mode, operation) {
-    return open().then(database => new Promise((resolve, reject) => {
-      const tx = database.transaction(STORE, mode);
-      const store = tx.objectStore(STORE);
+  async function transact(mode, operation) {
+    const db = await openDatabase();
+
+    return new Promise((resolve, reject) => {
+      const transaction = db.transaction(STORE_NAME, mode);
+      const store = transaction.objectStore(STORE_NAME);
+
       let result;
-      try { result = operation(store); } catch (error) { reject(error); return; }
-      tx.oncomplete = () => resolve(result && typeof result === 'object' && 'result' in result ? result.result : result);
-      tx.onerror = () => reject(tx.error || new Error('Local binary storage transaction failed.'));
-      tx.onabort = () => reject(tx.error || new Error('Local binary storage transaction was aborted.'));
-    }));
+
+      try {
+        result = operation(store);
+      } catch (error) {
+        reject(error);
+        return;
+      }
+
+      transaction.oncomplete = () => resolve(result?.result);
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
   }
 
-  window.NEMSBinaryStore = {
-    put(key, blob) {
-      if (!(blob instanceof Blob)) return Promise.reject(new TypeError('Binary storage accepts a File or Blob.'));
-      return transaction('readwrite', store => store.put({ key: String(key), blob, type: blob.type || 'application/octet-stream', size: blob.size, updatedAt: new Date().toISOString() }));
+  const NEMSBinaryStore = {
+    async put(key, file) {
+      if (!key || !file) {
+        throw new Error("A storage key and file are required.");
+      }
+
+      return transact("readwrite", store =>
+        store.put({
+          key: String(key),
+          blob: file,
+          name: file.name || "file",
+          type: file.type || "application/octet-stream",
+          size: file.size || 0,
+          updatedAt: new Date().toISOString()
+        })
+      );
     },
-    get(key) {
-      return transaction('readonly', store => store.get(String(key))).then(record => record || null);
+
+    async get(key) {
+      if (!key) return null;
+
+      const db = await openDatabase();
+
+      return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, "readonly");
+        const request = transaction.objectStore(STORE_NAME).get(String(key));
+
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error);
+      });
     },
-    delete(key) {
-      return transaction('readwrite', store => store.delete(String(key)));
+
+    async delete(key) {
+      if (!key) return;
+
+      return transact("readwrite", store => store.delete(String(key)));
+    },
+
+    async has(key) {
+      return Boolean(await this.get(key));
+    },
+
+    async getBlob(key) {
+      const record = await this.get(key);
+      return record?.blob || null;
+    },
+
+    async getObjectURL(key) {
+      const blob = await this.getBlob(key);
+      return blob ? URL.createObjectURL(blob) : null;
+    },
+
+    async download(key, filename) {
+      const record = await this.get(key);
+
+      if (!record?.blob) {
+        throw new Error("The requested file could not be found.");
+      }
+
+      const url = URL.createObjectURL(record.blob);
+      const anchor = document.createElement("a");
+
+      anchor.href = url;
+      anchor.download = filename || record.name || "download";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
   };
+
+  window.NEMSBinaryStore = NEMSBinaryStore;
 })();

@@ -9,28 +9,101 @@
 </head>
 <body>
   <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
+     <aside class="sidebar" id="sidebar">
+
       <a class="brand" href="#" aria-label="NETTOON NEMS home" data-page="dashboard">
-        <span class="brand-mark"><span>N</span></span>
-        <span class="brand-copy"><strong><span class="net">NET</span><span class="toon">TOON</span></strong><small>ENTERPRISE SYSTEMS</small></span>
+        <span class="brand-copy">
+          <strong><span class="net">NET</span><span class="toon">TOON</span></strong>
+          <small>ENTERPRISE SYSTEMS</small>
+        </span>
       </a>
+
       <div class="workspace-label">WORKSPACE</div>
+
       <nav class="nav-list" aria-label="Main navigation" id="main-nav">
-        <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span><span>Executive overview</span></button>
+
+        <button class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">
+            <img src="https://api.iconify.design/lucide/layout-dashboard.svg?color=%238b929e" alt="" aria-hidden="true">
+          </span>
+          <span>Executive overview</span>
+        </button>
+
         <div class="nav-group-label">COMPANY</div>
-        <button class="nav-item" data-page="people"><span class="nav-icon">♙</span><span>People &amp; HR</span></button>
-        <button class="nav-item" data-page="governance"><span class="nav-icon">◇</span><span>Governance</span></button>
-        <button class="nav-item" data-page="documents"><span class="nav-icon">▤</span><span>Document repository</span></button>
-        <button class="nav-item" data-page="workflows"><span class="nav-icon">⇄</span><span>Forms &amp; workflows</span><span class="nav-count warm">3</span></button>
-        <button class="nav-item" data-page="performance"><span class="nav-icon">⌁</span><span>Performance &amp; operations</span></button>
+
+        <button class="nav-item" data-page="people">
+          <span class="nav-icon">
+            <img src="https://api.iconify.design/lucide/users.svg?color=%238b929e" alt="" aria-hidden="true">
+          </span>
+          <span>People &amp; HR</span>
+        </button>
+
+        <button class="nav-item" data-page="governance">
+          <span class="nav-icon">
+            <img src="https://api.iconify.design/lucide/landmark.svg?color=%238b929e" alt="" aria-hidden="true">
+          </span>
+          <span>Governance</span>
+        </button>
+
+        <button class="nav-item" data-page="documents">
+          <span class="nav-icon">
+            <img src="https://api.iconify.design/lucide/folder-open.svg?color=%238b929e" alt="" aria-hidden="true">
+          </span>
+          <span>Document repository</span>
+        </button>
+
+        <button class="nav-item" data-page="workflows">
+          <span class="nav-icon">
+            <img src="https://api.iconify.design/lucide/workflow.svg?color=%238b929e" alt="" aria-hidden="true">
+          </span>
+          <span>Forms &amp; workflows</span>
+          <span class="nav-count warm">3</span>
+        </button>
+
+        <button class="nav-item" data-page="performance">
+          <span class="nav-icon">
+            <img src="https://api.iconify.design/lucide/chart-no-axes-combined.svg?color=%238b929e" alt="" aria-hidden="true">
+          </span>
+          <span>Performance &amp; operations</span>
+        </button>
+
         <div class="nav-group-label">CONTROL &amp; KNOWLEDGE</div>
-        <button class="nav-item" data-page="security"><span class="nav-icon">⬡</span><span>Security &amp; access</span></button>
-        <button class="nav-item" data-page="knowledge"><span class="nav-icon">▧</span><span>Company knowledge</span></button>
-        <button class="nav-item" data-page="admin"><span class="nav-icon">⚙</span><span>System administration</span></button>
+
+        <button class="nav-item" data-page="security">
+          <span class="nav-icon">
+            <img src="https://api.iconify.design/lucide/shield-check.svg?color=%238b929e" alt="" aria-hidden="true">
+          </span>
+          <span>Security &amp; access</span>
+        </button>
+
+        <button class="nav-item" data-page="knowledge">
+          <span class="nav-icon">
+            <img src="https://api.iconify.design/lucide/book-open.svg?color=%238b929e" alt="" aria-hidden="true">
+          </span>
+          <span>Company knowledge</span>
+        </button>
+
+        <button class="nav-item" data-page="admin">
+          <span class="nav-icon">
+            <img src="https://api.iconify.design/lucide/settings.svg?color=%238b929e" alt="" aria-hidden="true">
+          </span>
+          <span>System administration</span>
+        </button>
+
       </nav>
+
       <div class="sidebar-bottom">
-        <div class="help-card"><div class="help-icon">✦</div><strong>Build with clarity.</strong><p>A shared home for the people, decisions and work that move NETTOON forward.</p></div>
-        <div class="sidebar-user"><div class="avatar avatar-red">NO</div><div class="user-meta"><strong>NETTOON Operator</strong><small>Prototype workspace</small></div><span class="online-dot"></span></div>
+
+
+        <div class="sidebar-user">
+          <div class="avatar avatar-red">NO</div>
+          <div class="user-meta">
+            <strong>NETTOON Operator</strong>
+            <small>Prototype workspace</small>
+          </div>
+          <span class="online-dot"></span>
+        </div>
+
       </div>
     </aside>
 
@@ -41,7 +114,7 @@
           <div class="breadcrumb"><span>NETTOON</span><b>/</b><strong id="crumb-current">Overview</strong></div>
         </div>
         <div class="topbar-actions">
-          <label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Search NEMS..." aria-label="Search NEMS"><kbd>⌘ K</kbd></label>
+          <label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Search NEMS..." aria-label="Search NEMS"></label>
           <button class="icon-button" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">◐</button>
           <button class="icon-button notification-button" id="notifications" aria-label="Notifications">♧<i></i></button>
           <div class="top-avatar">NO</div>
@@ -56,13 +129,82 @@
           <div class="heading-actions"><button class="button button-quiet" id="export-overview">↓ <span>Export overview</span></button></div>
         </div>
 
-        <div class="metric-grid">
-          <article class="metric-card"><div class="metric-top"><span>Core workspaces</span><span class="metric-icon icon-red">▦</span></div><div class="metric-value">08</div><div class="metric-foot"><span class="metric-neutral">Company systems</span><span>available modules</span></div></article>
-          <article class="metric-card"><div class="metric-top"><span>Governance records</span><span class="metric-icon icon-gold">◇</span></div><div class="metric-value">08</div><div class="metric-foot"><span class="metric-neutral">Register</span><span>appointments &amp; interests</span></div></article>
-          <article class="metric-card"><div class="metric-top"><span>Company documents</span><span class="metric-icon icon-blue">▤</span></div><div class="metric-value">146</div><div class="metric-foot"><span class="metric-neutral">Repository</span><span>controlled records</span></div></article>
-          <article class="metric-card"><div class="metric-top"><span>Pending actions</span><span class="metric-icon icon-orange">⇄</span></div><div class="metric-value">03</div><div class="metric-foot"><span class="trend-warn">Needs attention</span><span>awaiting review</span></div></article>
-        </div>
+<div class="metric-grid">
+  <article class="metric-card">
+    <div class="metric-top">
+      <span>Core workspaces</span>
+      <span class="metric-icon icon-red">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="8" height="8" rx="1.5"/>
+          <rect x="13" y="3" width="8" height="5" rx="1.5"/>
+          <rect x="13" y="10" width="8" height="11" rx="1.5"/>
+          <rect x="3" y="13" width="8" height="8" rx="1.5"/>
+        </svg>
+      </span>
+    </div>
+    <div class="metric-value">08</div>
+    <div class="metric-foot">
+      <span class="metric-neutral">Company systems</span>
+      <span>available modules</span>
+    </div>
+  </article>
 
+  <article class="metric-card">
+    <div class="metric-top">
+      <span>Governance records</span>
+      <span class="metric-icon icon-gold">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 21h18"/>
+          <path d="M5 21V7l7-4 7 4v14"/>
+          <path d="M9 21v-5h6v5"/>
+          <path d="M9 9h.01M15 9h.01"/>
+        </svg>
+      </span>
+    </div>
+    <div class="metric-value">08</div>
+    <div class="metric-foot">
+      <span class="metric-neutral">Register</span>
+      <span>appointments &amp; interests</span>
+    </div>
+  </article>
+
+  <article class="metric-card">
+    <div class="metric-top">
+      <span>Company documents</span>
+      <span class="metric-icon icon-blue">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3h9l5 5v13H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/>
+          <path d="M14 3v6h6M8 13h8M8 17h8"/>
+        </svg>
+      </span>
+    </div>
+    <div class="metric-value">146</div>
+    <div class="metric-foot">
+      <span class="metric-neutral">Repository</span>
+      <span>controlled records</span>
+    </div>
+  </article>
+
+  <article class="metric-card">
+    <div class="metric-top">
+      <span>Pending actions</span>
+      <span class="metric-icon icon-orange">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="4" width="16" height="17" rx="2"/>
+          <path d="M8 2v4M16 2v4M4 10h16M8 14h3M8 17h7"/>
+        </svg>
+      </span>
+    </div>
+    <div class="metric-value">03</div>
+    <div class="metric-foot">
+      <span class="trend-warn">Needs attention</span>
+      <span>awaiting review</span>
+    </div>
+  </article>
+</div>
+
+
+        <br><br>
         <div class="dashboard-grid">
           <section class="panel activity-panel">
             <div class="panel-heading"><div><div class="section-kicker">COMPANY ACTIVITY</div><h2>Operational pulse</h2><p>Recent activity across your workspace</p></div><button class="text-action" data-page="workflows">View activity <span>→</span></button></div>
@@ -85,19 +227,138 @@
           </section>
         </div>
 
-        <section class="module-section">
-          <div class="panel-heading module-heading"><div><div class="section-kicker">THE NEMS ECOSYSTEM</div><h2>Company systems</h2><p>Navigate the core functions of NETTOON's internal operating environment.</p></div><span class="module-caption">09 MODULES</span></div>
-          <div class="module-grid" id="module-grid">
-            <button class="module-card" data-page="people"><span class="module-icon icon-red">♙</span><span class="module-text"><strong>People &amp; HR</strong><small>Profiles, onboarding, roles and staff records</small></span><span class="module-arrow">↗</span></button>
-            <button class="module-card" data-page="governance"><span class="module-icon icon-gold">◇</span><span class="module-text"><strong>Governance</strong><small>Board, ownership, appointments and resolutions</small></span><span class="module-arrow">↗</span></button>
-            <button class="module-card" data-page="documents"><span class="module-icon icon-blue">▤</span><span class="module-text"><strong>Document repository</strong><small>Policies, contracts, drafts and records</small></span><span class="module-arrow">↗</span></button>
-            <button class="module-card" data-page="workflows"><span class="module-icon icon-orange">⇄</span><span class="module-text"><strong>Forms &amp; workflows</strong><small>Requests, submissions and approvals</small></span><span class="module-arrow">↗</span></button>
-            <button class="module-card" data-page="performance"><span class="module-icon icon-green">⌁</span><span class="module-text"><strong>Performance &amp; operations</strong><small>Objectives, KPIs, tasks and reviews</small></span><span class="module-arrow">↗</span></button>
-            <button class="module-card" data-page="security"><span class="module-icon icon-violet">⬡</span><span class="module-text"><strong>Security &amp; access</strong><small>Accounts, permissions and audit trails</small></span><span class="module-arrow">↗</span></button>
-            <button class="module-card" data-page="knowledge"><span class="module-icon icon-teal">▧</span><span class="module-text"><strong>Company knowledge</strong><small>Policies, procedures and institutional memory</small></span><span class="module-arrow">↗</span></button>
-            <button class="module-card" data-page="admin"><span class="module-icon icon-slate">⚙</span><span class="module-text"><strong>System administration</strong><small>Configuration, monitoring and system controls</small></span><span class="module-arrow">↗</span></button>
-          </div>
-        </section>
+<section class="module-section">
+  <div class="panel-heading module-heading">
+    <div>
+      <h2>Company systems</h2>
+      <p>Navigate the core functions of NETTOON's internal operating environment.</p>
+    </div>
+    <span class="module-caption">09 MODULES</span>
+  </div>
+
+  <div class="module-grid" id="module-grid">
+
+    <button class="module-card" data-page="people">
+      <span class="module-icon icon-red">
+        <img src="https://api.iconify.design/lucide/users.svg" alt="People & HR">
+      </span>
+      <span class="module-text">
+        <strong>People &amp; HR</strong>
+        <small>Profiles, onboarding, roles and staff records</small>
+      </span>
+      <span class="module-arrow">↗</span>
+    </button>
+
+    <button class="module-card" data-page="governance">
+      <span class="module-icon icon-gold">
+        <img src="https://api.iconify.design/lucide/landmark.svg" alt="Governance">
+      </span>
+      <span class="module-text">
+        <strong>Governance</strong>
+        <small>Board, ownership, appointments and resolutions</small>
+      </span>
+      <span class="module-arrow">↗</span>
+    </button>
+
+    <button class="module-card" data-page="documents">
+      <span class="module-icon icon-blue">
+        <img src="https://api.iconify.design/lucide/folder-open.svg" alt="Document repository">
+      </span>
+      <span class="module-text">
+        <strong>Document repository</strong>
+        <small>Policies, contracts, drafts and records</small>
+      </span>
+      <span class="module-arrow">↗</span>
+    </button>
+
+    <button class="module-card" data-page="workflows">
+      <span class="module-icon icon-orange">
+        <img src="https://api.iconify.design/lucide/git-branch.svg" alt="Forms and workflows">
+      </span>
+      <span class="module-text">
+        <strong>Forms &amp; workflows</strong>
+        <small>Requests, submissions and approvals</small>
+      </span>
+      <span class="module-arrow">↗</span>
+    </button>
+
+    <button class="module-card" data-page="performance">
+      <span class="module-icon icon-green">
+        <img src="https://api.iconify.design/lucide/chart-no-axes-combined.svg" alt="Performance and operations">
+      </span>
+      <span class="module-text">
+        <strong>Performance &amp; operations</strong>
+        <small>Objectives, KPIs, tasks and reviews</small>
+      </span>
+      <span class="module-arrow">↗</span>
+    </button>
+
+    <button class="module-card" data-page="security">
+      <span class="module-icon icon-violet">
+        <img src="https://api.iconify.design/lucide/shield-check.svg" alt="Security and access">
+      </span>
+      <span class="module-text">
+        <strong>Security &amp; access</strong>
+        <small>Accounts, permissions and audit trails</small>
+      </span>
+      <span class="module-arrow">↗</span>
+    </button>
+
+    <button class="module-card" data-page="knowledge">
+      <span class="module-icon icon-teal">
+        <img src="https://api.iconify.design/lucide/book-open.svg" alt="Company knowledge">
+      </span>
+      <span class="module-text">
+        <strong>Company knowledge</strong>
+        <small>Policies, procedures and institutional memory</small>
+      </span>
+      <span class="module-arrow">↗</span>
+    </button>
+
+    <button class="module-card" data-page="admin">
+      <span class="module-icon icon-slate">
+        <img src="https://api.iconify.design/lucide/settings.svg" alt="System administration">
+      </span>
+      <span class="module-text">
+        <strong>System administration</strong>
+        <small>Configuration, monitoring and system controls</small>
+      </span>
+      <span class="module-arrow">↗</span>
+    </button>
+
+  </div>
+</section>
+
+        <section class="profile-image-section">
+    <h3>Profile image</h3>
+
+    <img
+        class="profile-image-preview"
+        data-person-avatar="${person.id}"
+        alt="Profile image"
+        hidden
+    >
+
+    <label class="button" for="person-photo-${person.id}">
+        Upload or update image
+    </label>
+
+    <input
+        id="person-photo-${person.id}"
+        type="file"
+        accept="image/*"
+        data-person-photo-input="${person.id}"
+    >
+
+    <button
+        type="button"
+        data-remove-person-photo="${person.id}"
+    >
+        Remove image
+    </button>
+
+    <p>Images are saved locally in this browser.</p>
+</section>
         <footer class="page-footer"><span><b>NETTOON</b> Enterprise Management System</span><span>Internal operating environment <i>•</i> Prototype v0.4.0</span></footer>
       </section>
     </main>
@@ -105,7 +366,10 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="js/mock-data.js"></script>
   <script src="js/state.js"></script>
+  <script src="js/theme-sync.js"></script>
   <script src="js/integration.js"></script>
+  <script src="js/binary-store.js"></script>
+  <script src="js/profile-images.js"></script>
   <script src="js/people.js"></script>
   <script src="js/governance.js"></script>
   <script src="js/documents.js"></script>

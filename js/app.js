@@ -10,11 +10,26 @@
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
   }
   window.NEMSApp = { toast: notify };
-  document.getElementById("theme-toggle").addEventListener("click", () => {
-    const next = window.NEMSState.theme === "dark" ? "light" : "dark";
-    window.NEMSState.setTheme(next);
-    notify(next === "dark" ? "Dark theme enabled" : "Light theme enabled");
-  });
+ 
+document.addEventListener("click", event => {
+  const toggle = event.target.closest("#theme-toggle");
+  if (!toggle) return;
+
+  const currentTheme =
+    window.NEMSState?.theme ||
+    (document.body.classList.contains("dark") ? "dark" : "light");
+
+  const nextTheme = currentTheme === "dark" ? "light" : "dark";
+
+  if (window.NEMSState?.setTheme) {
+    window.NEMSState.setTheme(nextTheme);
+  } else {
+    document.body.classList.toggle("dark", nextTheme === "dark");
+  }
+
+  document.documentElement.dataset.theme = nextTheme;
+});
+
   document.getElementById("menu-toggle").addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
   document.getElementById("dismiss-strip").addEventListener("click", () => document.querySelector(".prototype-strip").remove());
   document.getElementById("notifications").addEventListener("click", () => notify("You are all caught up in this demo workspace."));
