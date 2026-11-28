@@ -28,7 +28,11 @@
       };
 
       request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
+      request.onerror = () => {
+        databasePromise = null;
+        reject(request.error);
+      };
+
       request.onblocked = () => {
         reject(new Error("NEMS binary storage is blocked by another connection."));
       };
@@ -94,7 +98,19 @@
     async delete(key) {
       if (!key) return;
 
-      return transact("readwrite", store => store.delete(String(key)));
+      return transact("readwrite", store =>
+        store.delete(String(key))
+      );
+    },
+
+    async deleteMany(keys) {
+      const uniqueKeys = [...new Set((keys || []).filter(Boolean).map(String))];
+
+      if (!uniqueKeys.length) return;
+
+      return transact("readwrite", store => {
+        uniqueKeys.forEach(key => store.delete(key));
+      });
     },
 
     async has(key) {
@@ -123,11 +139,12 @@
 
       anchor.href = url;
       anchor.download = filename || record.name || "download";
+
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();
 
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
   };
 
