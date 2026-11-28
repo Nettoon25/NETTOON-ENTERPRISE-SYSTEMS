@@ -1,47 +1,2884 @@
-/* NEMS Governance — isolated, browser-only demonstration module. */
-(function(){
-  const KEY='nems_governance_demo_v1';
-  const seed={people:[
-    {id:'GOV-001',name:'Kevin Otieno',role:'Founder & Director',category:'Director',appointed:'2026-07-27',status:'Active',email:'kevin@example.test',notes:'Founder appointment — fictional demonstration record.'},
-    {id:'GOV-002',name:'Amina Wanjiku',role:'Non-executive Director',category:'Director',appointed:'2026-09-01',status:'Active',email:'amina@example.test',notes:'Illustrative board appointment.'}
-  ],holders:[
-    {id:'OWN-001',name:'Kevin Otieno',holderType:'Individual',className:'Ordinary',shares:850000,asOf:'2026-07-27',status:'Illustrative',notes:'Example only; not an actual issued shareholding.'},
-    {id:'OWN-002',name:'Founding Team Reserve',holderType:'Reserved pool',className:'Ordinary',shares:150000,asOf:'2026-07-27',status:'Proposed',notes:'Illustrative allocation only; not an issued allotment.'}
-  ],resolutions:[
-    {id:'RES-001',title:'Adopt initial governance framework',type:'Board resolution',date:'2026-08-05',status:'Approved',owner:'Company Secretariat',reference:'BR-2026-001',summary:'Illustrative record for testing resolution tracking.'},
-    {id:'RES-002',title:'Review annual operating priorities',type:'Board resolution',date:'2026-11-20',status:'Draft',owner:'Executive Office',reference:'BR-2026-002',summary:'Draft demonstration resolution awaiting review.'}
-  ],meetings:[
-    {id:'MTG-001',title:'Founding governance meeting',date:'2026-08-05',kind:'Board meeting',status:'Minutes recorded',attendees:'Founder; invited participants',notes:'Demonstration meeting record.'}
-  ]};
-  let db;try{db=JSON.parse(localStorage.getItem(KEY))||seed}catch{db=seed}
-  const clone=x=>JSON.parse(JSON.stringify(x));
-  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const fmt=n=>Number(n||0).toLocaleString('en-KE');
-  const save=()=>{localStorage.setItem(KEY,JSON.stringify(db));window.NEMSCore?.emit('Governance','Governance register updated','A governance record was created or updated.');};
-  let tab='overview',query='',modal=null;
-  const root=document.getElementById('page-content');
-  const total=()=>db.holders.reduce((a,x)=>a+Number(x.shares||0),0);
-  const pct=n=>total()?((Number(n||0)/total())*100).toFixed(2)+'%':'0.00%';
-  const pill=s=>`<span class="gov-status ${String(s).toLowerCase().replace(/[^a-z]+/g,'-')}">${esc(s)}</span>`;
-  const tabs=[['overview','Overview'],['board','Board & appointments'],['ownership','Ownership register'],['resolutions','Resolutions'],['meetings','Meetings']];
-  function shell(body){root.innerHTML=`<div class="page-heading gov-heading"><div><div class="eyebrow">NEMS MODULE <span class="eyebrow-line"></span> PROTOTYPE WORKSPACE</div><h1>Governance<span>.</span></h1><p class="page-subtitle">Board composition, appointments, ownership records and formal decisions.</p></div><div class="heading-actions"><button class="button button-quiet" data-gov="back">← <span>Back to overview</span></button><button class="button button-primary" data-gov="new">＋ <span>New record</span></button></div></div><div class="gov-banner"><span>DEMONSTRATION ENVIRONMENT</span><span>Fictional data only · No legal register or statutory filing is created</span></div><nav class="gov-tabs" aria-label="Governance sections">${tabs.map(([k,v])=>`<button data-gov-tab="${k}" class="${tab===k?'active':''}">${v}</button>`).join('')}</nav>${body}<footer class="page-footer"><span><b>NETTOON</b> Governance</span><span>Company governance workspace <i>•</i> Demo data only</span></footer>`;}
-  function overview(){return `<div class="gov-metrics"><article class="gov-metric"><small>BOARD & OFFICERS</small><strong>${db.people.length.toString().padStart(2,'0')}</strong><span>Recorded appointments</span></article><article class="gov-metric"><small>OWNERSHIP RECORDS</small><strong>${db.holders.length.toString().padStart(2,'0')}</strong><span>Holder entries</span></article><article class="gov-metric"><small>SHARES IN REGISTER</small><strong>${fmt(total())}</strong><span>Illustrative units</span></article><article class="gov-metric"><small>OPEN DECISIONS</small><strong>${db.resolutions.filter(x=>['Draft','Pending','Under review'].includes(x.status)).length.toString().padStart(2,'0')}</strong><span>Draft or pending resolutions</span></article></div><div class="gov-overview-grid"><section class="panel"><div class="panel-heading"><div><div class="section-kicker">GOVERNANCE STRUCTURE</div><h2>Board & appointments</h2><p>Current appointment records and office-holder status.</p></div><button class="text-action" data-gov-tab="board">View register →</button></div>${db.people.slice(0,4).map(p=>`<div class="gov-list-row"><div class="gov-avatar">${esc(p.name.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase())}</div><div class="gov-list-main"><strong>${esc(p.name)}</strong><small>${esc(p.role)} · ${esc(p.id)}</small></div>${pill(p.status)}</div>`).join('')||'<p class="gov-empty">No appointments recorded.</p>'}</section><section class="panel"><div class="panel-heading"><div><div class="section-kicker">FORMAL DECISIONS</div><h2>Recent resolutions</h2><p>Track proposals, approvals and formal outcomes.</p></div><button class="text-action" data-gov-tab="resolutions">View register →</button></div>${db.resolutions.slice(0,4).map(r=>`<div class="gov-decision"><div><strong>${esc(r.title)}</strong><small>${esc(r.reference)} · ${esc(r.date)}</small></div>${pill(r.status)}</div>`).join('')||'<p class="gov-empty">No resolutions recorded.</p>'}</section></div><section class="panel gov-ownership-preview"><div class="panel-heading"><div><div class="section-kicker">OWNERSHIP & CAPITAL</div><h2>Ownership register snapshot</h2><p>Demo share allocations, grouped by recorded holder.</p></div><button class="text-action" data-gov-tab="ownership">Open ownership register →</button></div><div class="gov-table-wrap"><table class="gov-table"><thead><tr><th>Holder</th><th>Share class</th><th>Shares</th><th>Illustrative proportion</th><th>Record status</th></tr></thead><tbody>${db.holders.map(h=>`<tr><td><strong>${esc(h.name)}</strong><small>${esc(h.id)}</small></td><td>${esc(h.className)}</td><td>${fmt(h.shares)}</td><td>${pct(h.shares)}</td><td>${pill(h.status)}</td></tr>`).join('')||'<tr><td colspan="5">No ownership records.</td></tr>'}</tbody></table></div><p class="gov-disclaimer">Share counts and percentages are demonstration data only. They do not establish issued capital, legal ownership, voting rights or beneficial ownership.</p></section>`;}
-  function registerTable(kind){let rows,heads,body;if(kind==='board'){rows=db.people;heads=['Person / entity','Appointment / office','Category','Effective date','Status',''];body=p=>`<td><strong>${esc(p.name)}</strong><small>${esc(p.id)} · ${esc(p.email||'No email')}</small></td><td>${esc(p.role)}</td><td>${esc(p.category)}</td><td>${esc(p.appointed||'—')}</td><td>${pill(p.status)}</td>`}else if(kind==='ownership'){rows=db.holders;heads=['Shareholder / holder','Holder type','Share class','Shares','Proportion','Status',''];body=h=>`<td><strong>${esc(h.name)}</strong><small>${esc(h.id)}</small></td><td>${esc(h.holderType)}</td><td>${esc(h.className)}</td><td>${fmt(h.shares)}</td><td>${pct(h.shares)}</td><td>${pill(h.status)}</td>`}else if(kind==='resolutions'){rows=db.resolutions;heads=['Resolution','Type','Date','Reference','Responsible','Status',''];body=r=>`<td><strong>${esc(r.title)}</strong><small>${esc(r.summary)}</small></td><td>${esc(r.type)}</td><td>${esc(r.date)}</td><td>${esc(r.reference)}</td><td>${esc(r.owner)}</td><td>${pill(r.status)}</td>`}else{rows=db.meetings;heads=['Meeting','Type','Date','Attendees','Minutes status',''];body=m=>`<td><strong>${esc(m.title)}</strong><small>${esc(m.id)}</small></td><td>${esc(m.kind)}</td><td>${esc(m.date)}</td><td>${esc(m.attendees)}</td><td>${pill(m.status)}</td>`}
-    const filtered=rows.filter(x=>JSON.stringify(x).toLowerCase().includes(query));return `<section class="panel gov-register"><div class="gov-register-head"><div><div class="section-kicker">${kind.toUpperCase()} REGISTER</div><h2>${({board:'Board & appointments',ownership:'Ownership register',resolutions:'Resolutions register',meetings:'Meeting records'})[kind]}</h2><p>${filtered.length} record${filtered.length===1?'':'s'} · Search within this register</p></div><div class="gov-register-actions"><input class="gov-search" id="gov-search" value="${esc(query)}" placeholder="Search records…" aria-label="Search records"><button class="button button-outline" data-gov="export">Export CSV</button></div></div><div class="gov-table-wrap"><table class="gov-table"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${filtered.map(x=>`<tr>${body(x)}<td><button class="gov-row-action" data-gov-edit="${esc(x.id)}">Open / edit</button></td></tr>`).join('')||`<tr><td colspan="${heads.length}"><div class="gov-empty">No matching records. Create a record or adjust your search.</div></td></tr>`}</tbody></table></div></section>`;}
-  function render(){let body=tab==='overview'?overview():registerTable(tab);shell(body);}
-  function fields(type,p={}){const input=(label,name,kind='text',required=true)=>`<label>${label}${required?' *':''}<input name="${name}" type="${kind}" ${required?'required':''} value="${esc(p[name]??'')}"></label>`;const select=(label,name,opts)=>`<label>${label}<select name="${name}">${opts.map(o=>`<option ${p[name]===o?'selected':''}>${o}</option>`).join('')}</select></label>`;let content='';
-    if(type==='board')content=`${input('Person or entity name','name')}<label>Link to People &amp; HR profile<select name="personId"><option value="">No linked personnel profile</option>${(window.NEMSPeople?.people||[]).map(x=>`<option value="${esc(x.id)}" ${p.personId===x.id?'selected':''}>${esc(x.firstName+' '+x.lastName)} · ${esc(x.department)}</option>`).join('')}</select></label>${input('Appointment / office','role')}${select('Appointment category','category',['Director','Chairperson','Company secretary','Officer','Observer','Committee member'])}${input('Effective / appointment date','appointed','date')}${select('Status','status',['Active','Pending','Ended','Suspended'])}${input('Work / contact email','email','email',false)}<label class="gov-full">Appointment notes<textarea name="notes" rows="3">${esc(p.notes||'')}</textarea></label>`;
-    if(type==='ownership')content=`${input('Shareholder / holder name','name')}<label>Link to People &amp; HR profile (if applicable)<select name="personId"><option value="">No linked personnel profile</option>${(window.NEMSPeople?.people||[]).map(x=>`<option value="${esc(x.id)}" ${p.personId===x.id?'selected':''}>${esc(x.firstName+' '+x.lastName)} · ${esc(x.department)}</option>`).join('')}</select></label>${select('Holder type','holderType',['Individual','Company / legal entity','Nominee','Trust','Reserved pool','Other'])}${select('Share class','className',['Ordinary','Preference','Founder','Other'])}${input('Number of shares / units','shares','number')}${input('Effective date','asOf','date')}${select('Record status','status',['Proposed','Illustrative','Issued (demo only)','Transferred (demo only)','Cancelled (demo only)'])}<label class="gov-full">Record notes<textarea name="notes" rows="3">${esc(p.notes||'')}</textarea></label>`;
-    if(type==='resolutions')content=`${input('Resolution title','title')}${select('Resolution type','type',['Board resolution','Shareholder resolution','Written resolution','Committee resolution','Other'])}${input('Decision date','date','date')}${input('Reference number','reference')}${input('Responsible person / office','owner')}${select('Status','status',['Draft','Pending','Under review','Approved','Rejected','Withdrawn'])}<label class="gov-full">Summary / decision text<textarea name="summary" rows="4">${esc(p.summary||'')}</textarea></label>`;
-    if(type==='meetings')content=`${input('Meeting title','title')}${select('Meeting type','kind',['Board meeting','Shareholder meeting','Committee meeting','Annual general meeting','Special meeting','Other'])}${input('Meeting date','date','date')}${select('Record status','status',['Scheduled','Held — minutes pending','Minutes recorded','Cancelled'])}<label class="gov-full">Attendees (demo names or roles)<textarea name="attendees" rows="2">${esc(p.attendees||'')}</textarea></label><label class="gov-full">Agenda / minutes notes<textarea name="notes" rows="4">${esc(p.notes||'')}</textarea></label>`;
+/* NEMS Governance v1.0.0
+   Board Members Directory, formal appointments and live People & HR integration.
+
+   Governance owns appointments, ownership entries, resolutions and meetings.
+   People & HR owns personnel identity, relationships and profile photographs.
+
+   Board hierarchy:
+   1. CEO
+   2. COO
+   3. CFO
+   4. CTO
+   5. Executive Member
+   6. Non-Executive Member
+
+   Board Structure displays active formal appointments.
+   Historical, pending and unclassified appointments remain in the register.
+   Browser prototype only.
+*/
+
+(function () {
+  'use strict';
+
+  const KEY = 'nems_governance_demo_v1';
+
+  const emptyState = {
+    appointments: [],
+    ownershipEntries: [],
+    resolutions: [],
+    meetings: []
+  };
+
+  const clone = value => JSON.parse(JSON.stringify(value));
+
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+
+  const fmt = value => Number(value || 0).toLocaleString('en-KE');
+  const now = () => new Date().toISOString();
+
+  const createId = prefix =>
+    `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+
+  const COUNTED_OWNERSHIP_STATUSES = ['Recorded', 'Issued'];
+  const ACTIVE_APPOINTMENT_STATUS = 'Active';
+
+  /* =========================================
+     BOARD HIERARCHY
+  ========================================= */
+
+  const BOARD_POSITIONS = [
+    {
+      value: 'CEO',
+      label: 'Chief Executive Officer',
+      rank: 1,
+      classification: 'Executive'
+    },
+    {
+      value: 'COO',
+      label: 'Chief Operating Officer',
+      rank: 2,
+      classification: 'Executive'
+    },
+    {
+      value: 'CFO',
+      label: 'Chief Financial Officer',
+      rank: 3,
+      classification: 'Executive'
+    },
+    {
+      value: 'CTO',
+      label: 'Chief Technology Officer',
+      rank: 4,
+      classification: 'Executive'
+    },
+    {
+      value: 'Executive Member',
+      label: 'Executive Member',
+      rank: 5,
+      classification: 'Executive'
+    },
+    {
+      value: 'Non-Executive Member',
+      label: 'Non-Executive Member',
+      rank: 6,
+      classification: 'Non-Executive'
+    }
+  ];
+
+  const EXECUTIVE_OFFICES = [
+    { value: 'CEO', label: 'Chief Executive Officer' },
+    { value: 'COO', label: 'Chief Operating Officer' },
+    { value: 'CFO', label: 'Chief Financial Officer' },
+    { value: 'CTO', label: 'Chief Technology Officer' }
+  ];
+
+  function normalizePosition(value, role = '') {
+    const text = `${value || ''} ${role || ''}`
+      .toLowerCase()
+      .replace(/[_-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (/\bceo\b|chief executive officer/.test(text)) return 'CEO';
+    if (/\bcoo\b|chief operating officer/.test(text)) return 'COO';
+    if (/\bcfo\b|chief financial officer/.test(text)) return 'CFO';
+    if (/\bcto\b|chief technology officer/.test(text)) return 'CTO';
+
+    if (
+      /\bnon executive\b/.test(text) ||
+      /\bnonexecutive\b/.test(text)
+    ) {
+      return 'Non-Executive Member';
+    }
+
+    if (/\bexecutive member\b/.test(text)) {
+      return 'Executive Member';
+    }
+
+    if (
+      /\bexecutive\b/.test(text) &&
+      !/\bnon executive\b/.test(text)
+    ) {
+      return 'Executive Member';
+    }
+
+    return 'Unclassified';
+  }
+
+  function positionDetails(value, role = '') {
+    const normalized = normalizePosition(value, role);
+
+    return BOARD_POSITIONS.find(
+      item => item.value === normalized
+    ) || {
+      value: 'Unclassified',
+      label: role || value || 'Classification required',
+      rank: 99,
+      classification: 'Unclassified'
+    };
+  }
+
+  function boardPositionOptions(selected = '') {
+    return `
+      <option value="" ${!selected ? 'selected' : ''}>
+        Select a board position
+      </option>
+
+      ${BOARD_POSITIONS.map(position => `
+        <option
+          value="${esc(position.value)}"
+          ${selected === position.value ? 'selected' : ''}
+        >
+          ${esc(position.value)} — ${esc(position.label)}
+        </option>
+      `).join('')}
+    `;
+  }
+
+  function boardRank(record) {
+    return positionDetails(
+      record?.category,
+      record?.role
+    ).rank;
+  }
+
+  function boardClassification(record) {
+    return positionDetails(
+      record?.category,
+      record?.role
+    ).classification;
+  }
+
+  function boardPositionLabel(record) {
+    return positionDetails(
+      record?.category,
+      record?.role
+    ).label;
+  }
+
+  function normalizeAppointmentRecord(record) {
+    const category = record?.category || '';
+    const role = record?.role || '';
+    const position = positionDetails(category, role);
+
+    if (position.value === 'Unclassified') {
+      return {
+        ...record,
+        classification: 'Unclassified'
+      };
+    }
+
+    return {
+      ...record,
+      category: position.value,
+      role: position.label,
+      classification: position.classification
+    };
+  }
+
+  function isClassifiedAppointment(record) {
+    return Boolean(
+      record &&
+      BOARD_POSITIONS.some(position =>
+        position.value === normalizePosition(
+          record.category,
+          record.role
+        )
+      )
+    );
+  }
+
+  function isActiveAppointment(record) {
+    return record?.status === ACTIVE_APPOINTMENT_STATUS;
+  }
+
+  function isCurrentOfficeAppointment(record, office) {
+    return (
+      isActiveAppointment(record) &&
+      normalizePosition(record.category, record.role) === office
+    );
+  }
+
+  /* =========================================
+     STATE
+  ========================================= */
+
+  let db;
+
+  function normalizeState(source) {
+    return {
+      appointments: Array.isArray(source?.appointments)
+        ? source.appointments.map(normalizeAppointmentRecord)
+        : [],
+
+      ownershipEntries: Array.isArray(source?.ownershipEntries)
+        ? source.ownershipEntries
+        : [],
+
+      resolutions: Array.isArray(source?.resolutions)
+        ? source.resolutions.filter(record =>
+            !['RES-001', 'RES-002'].includes(record.id)
+          )
+        : [],
+
+      meetings: Array.isArray(source?.meetings)
+        ? source.meetings.filter(record =>
+            record.id !== 'MTG-001'
+          )
+        : []
+    };
+  }
+
+  try {
+    db = normalizeState(
+      JSON.parse(localStorage.getItem(KEY) || '{}')
+    );
+  } catch (_) {
+    db = clone(emptyState);
+  }
+
+  const root = document.getElementById('page-content');
+
+  let tab = 'overview';
+  let query = '';
+  let modal = null;
+
+  const tabs = [
+    ['overview', 'Overview'],
+    ['board', 'Board & appointments'],
+    ['ownership', 'Ownership register'],
+    ['resolutions', 'Resolutions'],
+    ['meetings', 'Meetings']
+  ];
+
+  const listForType = {
+    board: 'appointments',
+    ownership: 'ownershipEntries',
+    resolutions: 'resolutions',
+    meetings: 'meetings'
+  };
+
+  const typeLabels = {
+    board: 'Board appointment',
+    ownership: 'Ownership record',
+    resolutions: 'Formal resolution',
+    meetings: 'Meeting record'
+  };
+
+  /* =========================================
+     STORAGE
+  ========================================= */
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(db));
+    } catch (error) {
+      console.error('Governance storage failed:', error);
+
+      window.NEMSApp?.toast(
+        'Could not save the Governance record.'
+      );
+
+      return false;
+    }
+
+    window.NEMSCore?.emit(
+      'Governance',
+      'Governance register updated',
+      'A governance record was created or updated.'
+    );
+
+    window.dispatchEvent(
+      new CustomEvent('nems:governance-updated')
+    );
+
+    return true;
+  }
+
+  /* =========================================
+     PEOPLE & HR INTEGRATION
+  ========================================= */
+
+  function people() {
+    const records = window.NEMSPeople?.people;
+    return Array.isArray(records) ? records : [];
+  }
+
+  function personById(id) {
+    return people().find(person => person.id === id) || null;
+  }
+
+  function fullName(person) {
+    return [
+      person?.firstName,
+      person?.lastName
+    ].filter(Boolean).join(' ').trim() || 'Unnamed personnel';
+  }
+
+  function hasRelationship(person, relationship) {
+    const relationships = Array.isArray(person?.relationships)
+      ? person.relationships
+      : [];
+
+    return relationships.some(item =>
+      String(item).toLowerCase() === relationship.toLowerCase()
+    );
+  }
+
+  function directors() {
+    return people().filter(person =>
+      hasRelationship(person, 'Director')
+    );
+  }
+
+  function shareholders() {
+    return people().filter(person =>
+      hasRelationship(person, 'Shareholder')
+    );
+  }
+
+  function linkedPersonOptions(selectedId, relationship) {
+    let records = relationship === 'Shareholder'
+      ? shareholders()
+      : directors();
+
+    if (
+      selectedId &&
+      !records.some(person => person.id === selectedId)
+    ) {
+      const historicPerson = personById(selectedId);
+
+      if (historicPerson) {
+        records = [...records, historicPerson];
+      }
+    }
+
+    return `
+      <option value="">Select a People &amp; HR member</option>
+
+      ${records.map(person => `
+        <option
+          value="${esc(person.id)}"
+          ${selectedId === person.id ? 'selected' : ''}
+        >
+          ${esc(fullName(person))} · ${esc(person.id)}
+          ${!hasRelationship(person, relationship)
+            ? ' · Relationship changed'
+            : ''}
+        </option>
+      `).join('')}
+    `;
+  }
+
+  function profileImage(person) {
+    if (!person) {
+      return `
+        <div class="gov-person-photo gov-person-photo-empty"></div>
+      `;
+    }
+
+    try {
+      const markup =
+        window.NEMSPeople?.personProfileImage?.(person);
+
+      if (markup) {
+        return `
+          <div class="gov-person-photo" data-person-photo="${esc(person.id)}">
+            ${markup}
+          </div>
+        `;
+      }
+    } catch (error) {
+      console.warn(
+        'Governance profile image rendering failed.',
+        error
+      );
+    }
+
+    const photo =
+      window.NEMSPeople?.getPersonPhoto?.(person) || '';
+
+    const initials = fullName(person)
+      .split(/\s+/)
+      .map(part => part[0])
+      .slice(0, 2)
+      .join('')
+      .toUpperCase();
+
+    return `
+      <div class="gov-person-photo" data-person-photo="${esc(person.id)}">
+        ${photo
+          ? `<img src="${esc(photo)}" alt="${esc(fullName(person))}">`
+          : `<span class="gov-person-initials">${esc(initials)}</span>`
+        }
+      </div>
+    `;
+  }
+
+  function refreshProfileImages() {
+    if (!root) return;
+
+    const ids = new Set(
+      [
+        ...document.querySelectorAll(
+          '#page-content [data-person-photo], #gov-modal [data-person-photo]'
+        )
+      ]
+        .map(element => element.dataset.personPhoto)
+        .filter(Boolean)
+    );
+
+    ids.forEach(id => {
+      window.NEMSPeople?.refreshPersonImages?.(id);
+    });
+  }
+
+  /* =========================================
+     GOVERNANCE LOOKUPS
+  ========================================= */
+
+  function appointmentFor(personId) {
+    return db.appointments.find(
+      item => item.personId === personId
+    ) || null;
+  }
+
+  function ownershipFor(personId) {
+    return db.ownershipEntries.find(
+      item => item.personId === personId
+    ) || null;
+  }
+
+  function ownershipEntriesFor(personId) {
+    return db.ownershipEntries.filter(
+      entry => entry.personId === personId
+    );
+  }
+
+  /*
+   * All current People & HR Directors and all personnel linked
+   * to Governance appointments remain visible in the register.
+   * A changed Director relationship does not erase an appointment.
+   */
+
+  function boardRecords() {
+    const ids = new Set([
+      ...directors().map(person => person.id),
+      ...db.appointments.map(item => item.personId)
+    ]);
+
+    return [...ids]
+      .map(id => {
+        const person = personById(id);
+
+        if (!person) return null;
+
+        const appointment = appointmentFor(id);
+
+        return {
+          person,
+          appointment,
+          relationshipActive: hasRelationship(person, 'Director')
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => {
+        const rankDifference =
+          boardRank(a.appointment) - boardRank(b.appointment);
+
+        if (rankDifference !== 0) return rankDifference;
+
+        return fullName(a.person).localeCompare(fullName(b.person));
+      });
+  }
+
+  function activeBoardRecords() {
+    return boardRecords().filter(({ appointment }) =>
+      isActiveAppointment(appointment)
+    );
+  }
+
+  function boardCounts() {
+    const records = boardRecords();
+
+    const counts = {
+      total: records.length,
+      active: 0,
+      CEO: 0,
+      COO: 0,
+      CFO: 0,
+      CTO: 0,
+      executive: 0,
+      nonExecutive: 0,
+      appointed: 0,
+      pending: 0,
+      ended: 0,
+      suspended: 0,
+      unappointed: 0,
+      unclassified: 0
+    };
+
+    records.forEach(({ appointment }) => {
+      if (!appointment) {
+        counts.unappointed++;
+        return;
+      }
+
+      if (appointment.status === 'Pending') counts.pending++;
+      if (appointment.status === 'Ended') counts.ended++;
+      if (appointment.status === 'Suspended') counts.suspended++;
+
+      if (!isActiveAppointment(appointment)) return;
+
+      counts.active++;
+      counts.appointed++;
+
+      const position = normalizePosition(
+        appointment.category,
+        appointment.role
+      );
+
+      if (position === 'Unclassified') {
+        counts.unclassified++;
+        return;
+      }
+
+      if (['CEO', 'COO', 'CFO', 'CTO'].includes(position)) {
+        counts[position]++;
+      }
+
+      const classification = boardClassification(appointment);
+
+      if (classification === 'Executive') {
+        counts.executive++;
+      } else if (classification === 'Non-Executive') {
+        counts.nonExecutive++;
+      }
+    });
+
+    return counts;
+  }
+
+  function officeAppointment(office) {
+    return db.appointments.find(item =>
+      isCurrentOfficeAppointment(item, office)
+    ) || null;
+  }
+
+  function pendingOfficeAppointment(office) {
+    return db.appointments.find(item =>
+      item.status === 'Pending' &&
+      normalizePosition(item.category, item.role) === office
+    ) || null;
+  }
+
+  function ownershipRecords() {
+    const ids = new Set([
+      ...shareholders().map(person => person.id),
+      ...db.ownershipEntries.map(entry => entry.personId)
+    ]);
+
+    return [...ids].flatMap(id => {
+      const person = personById(id);
+
+      if (!person) return [];
+
+      const entries = ownershipEntriesFor(id);
+
+      if (!entries.length) {
+        return [{
+          person,
+          ownership: null,
+          relationshipActive: hasRelationship(person, 'Shareholder')
+        }];
+      }
+
+      return entries.map(ownership => ({
+        person,
+        ownership,
+        relationshipActive: hasRelationship(person, 'Shareholder')
+      }));
+    });
+  }
+
+  /* =========================================
+     OWNERSHIP CALCULATIONS
+  ========================================= */
+
+  function countsTowardOwnership(status) {
+    return COUNTED_OWNERSHIP_STATUSES.includes(
+      status || 'Recorded'
+    );
+  }
+
+  function recordedShares() {
+    return db.ownershipEntries
+      .filter(entry => countsTowardOwnership(entry.status))
+      .reduce(
+        (sum, entry) => sum + Number(entry.shares || 0),
+        0
+      );
+  }
+
+  function percentage(shares, status = 'Recorded') {
+    if (!countsTowardOwnership(status)) return '—';
+
+    const total = recordedShares();
+
+    return total
+      ? ((Number(shares || 0) / total) * 100).toFixed(2) + '%'
+      : '—';
+  }
+
+  function ownershipPreview(
+    shares,
+    excludedId = null,
+    status = 'Recorded'
+  ) {
+    if (!countsTowardOwnership(status)) return '—';
+
+    const otherShares = db.ownershipEntries
+      .filter(entry =>
+        entry.id !== excludedId &&
+        countsTowardOwnership(entry.status)
+      )
+      .reduce(
+        (sum, entry) => sum + Number(entry.shares || 0),
+        0
+      );
+
+    const currentShares = Math.max(
+      0,
+      Number(shares) || 0
+    );
+
+    const total = otherShares + currentShares;
+
+    return total
+      ? ((currentShares / total) * 100).toFixed(2) + '%'
+      : '—';
+  }
+
+  /*
+   * Board directory ownership summary.
+   * Multiple ownership entries and share classes are combined
+   * for display, without changing the underlying ownership records.
+   */
+
+  function ownershipSummaryForPerson(personId) {
+    const entries = ownershipEntriesFor(personId);
+    const qualifying = entries.filter(entry =>
+      countsTowardOwnership(entry.status)
+    );
+
+    const shares = qualifying.reduce(
+      (sum, entry) => sum + Number(entry.shares || 0),
+      0
+    );
+
+    const classes = [...new Set(
+      qualifying
+        .map(entry => entry.className)
+        .filter(Boolean)
+    )];
+
+    const total = recordedShares();
+
+    const proportion = total > 0 && shares > 0
+      ? ((shares / total) * 100).toFixed(2) + '%'
+      : '—';
+
+    return {
+      entries,
+      qualifying,
+      shares,
+      classes,
+      proportion,
+      entryCount: entries.length,
+      hasRecordedShares: qualifying.length > 0
+    };
+  }
+
+  function updateOwnershipProportion() {
+    const form = document.getElementById('gov-form');
+
+    if (!form || modal?.type !== 'ownership') return;
+
+    const sharesInput = form.querySelector('[name="shares"]');
+    const proportionInput = form.querySelector('[name="proportion"]');
+    const statusInput = form.querySelector('[name="status"]');
+
+    if (!sharesInput || !proportionInput) return;
+
+    proportionInput.value = ownershipPreview(
+      sharesInput.value,
+      modal.id || null,
+      statusInput?.value || 'Recorded'
+    );
+  }
+
+  /* =========================================
+     STATUS PILL
+  ========================================= */
+
+  function pill(status) {
+    const value = status || 'Not recorded';
+
+    const className = String(value)
+      .toLowerCase()
+      .replace(/[^a-z]+/g, '-');
+
+    return `
+      <span class="gov-status ${esc(className)}">
+        ${esc(value)}
+      </span>
+    `;
+  }
+
+  function classificationPill(record) {
+    if (!record) return pill('Not appointed');
+
+    const classification = boardClassification(record);
+
+    return pill(
+      classification === 'Unclassified'
+        ? 'Classification required'
+        : classification
+    );
+  }
+
+  /* =========================================
+     PAGE LAYOUT
+  ========================================= */
+
+  function shell(body) {
+    if (!root) return;
+
+    root.innerHTML = `
+      <div class="page-heading gov-heading">
+        <div>
+          <div class="eyebrow">
+            NEMS MODULE
+            <span class="eyebrow-line"></span>
+            LIVE WORKSPACE
+          </div>
+
+          <h1>Governance<span>.</span></h1>
+
+          <p class="page-subtitle">
+            Board composition, appointments, ownership records
+            and formal decisions.
+          </p>
+        </div>
+
+        <div class="heading-actions">
+          <button class="button button-quiet" data-gov="back">
+            <span>Back to overview</span>
+          </button>
+
+          <button class="button button-primary" data-gov="new">
+            <span>New record</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="gov-banner">
+        <span>LIVE PEOPLE &amp; HR INTEGRATION</span>
+        <span>
+          Personnel details and profile images are synchronised
+          from People &amp; HR.
+        </span>
+      </div>
+
+      <nav class="gov-tabs" aria-label="Governance sections">
+        ${tabs.map(([key, label]) => `
+          <button
+            data-gov-tab="${key}"
+            class="${tab === key ? 'active' : ''}"
+          >
+            ${label}
+          </button>
+        `).join('')}
+      </nav>
+
+      ${body}
+
+      <footer class="page-footer">
+        <span><b>NETTOON</b> Governance</span>
+        <span>Company governance workspace</span>
+      </footer>
+    `;
+  }
+
+  /* =========================================
+     BOARD MEMBER DIRECTORY
+  ========================================= */
+
+  function boardMemberCard({ person, appointment }) {
+    const ownership = ownershipSummaryForPerson(person.id);
+    const position = boardPositionLabel(appointment);
+    const classification = boardClassification(appointment);
+
+    const shareClass = ownership.classes.length
+      ? ownership.classes.join(', ')
+      : 'Not recorded';
+
+    const shareValue = ownership.hasRecordedShares
+      ? fmt(ownership.shares)
+      : '—';
+
+    const ownershipValue = ownership.hasRecordedShares
+      ? ownership.proportion
+      : '—';
+
+    return `
+      <article class="gov-board-member-card">
+        <div class="gov-board-member-top">
+          <div class="gov-board-member-identity">
+            ${profileImage(person)}
+
+            <div class="gov-board-member-name">
+              <h3>${esc(fullName(person))}</h3>
+              <span>${esc(person.id)}</span>
+            </div>
+          </div>
+
+          ${pill(appointment.status)}
+        </div>
+
+        <div class="gov-board-member-position">
+          <span class="gov-board-member-label">BOARD POSITION</span>
+          <strong>${esc(position)}</strong>
+          <span class="gov-board-classification">
+            ${esc(classification === 'Unclassified'
+              ? 'Classification required'
+              : classification)}
+          </span>
+        </div>
+
+        <div class="gov-board-member-details">
+          <div class="gov-board-member-detail">
+            <span>Personnel ID</span>
+            <strong>${esc(person.id)}</strong>
+          </div>
+
+          <div class="gov-board-member-detail">
+            <span>Department</span>
+            <strong>${esc(person.department || 'Not assigned')}</strong>
+          </div>
+
+          <div class="gov-board-member-detail">
+            <span>Share class</span>
+            <strong>${esc(shareClass)}</strong>
+          </div>
+
+          <div class="gov-board-member-detail">
+            <span>Appointment date</span>
+            <strong>${esc(appointment.appointed || 'Not recorded')}</strong>
+          </div>
+        </div>
+
+        <div class="gov-board-member-equity">
+          <div>
+            <span>NUMBER OF SHARES</span>
+            <strong>${shareValue}</strong>
+          </div>
+
+          <div>
+            <span>RECORDED OWNERSHIP</span>
+            <strong>${ownershipValue}</strong>
+          </div>
+        </div>
+
+        ${ownership.entryCount
+          ? `
+            <p class="gov-board-member-footnote">
+              ${ownership.entryCount} ownership record(s) linked.
+              ${ownership.hasRecordedShares
+                ? 'Only Recorded and Issued entries are included.'
+                : 'No qualifying share quantity has been recorded.'}
+            </p>
+          `
+          : `
+            <p class="gov-board-member-footnote">
+              No ownership entries are linked to this member.
+            </p>
+          `}
+
+        <div class="gov-board-member-actions">
+          <button
+            class="gov-row-action"
+            data-gov-person-edit="${esc(person.id)}"
+          >
+            Edit appointment
+          </button>
+
+          <button
+            class="gov-row-action"
+            data-gov-person-ownership-add="${esc(person.id)}"
+          >
+            Add share record
+          </button>
+        </div>
+      </article>
+    `;
+  }
+
+  function boardStructure() {
+    const activeMembers = activeBoardRecords();
+    const counts = boardCounts();
+
+    const sortedMembers = [...activeMembers].sort((a, b) => {
+      const rankDifference =
+        boardRank(a.appointment) - boardRank(b.appointment);
+
+      if (rankDifference !== 0) return rankDifference;
+
+      return fullName(a.person).localeCompare(fullName(b.person));
+    });
+
+    return `
+      <section class="gov-board-directory">
+        <div class="gov-board-directory-heading">
+          <div>
+            <div class="section-kicker">BOARD STRUCTURE</div>
+            <h2>Board Members</h2>
+            <p>
+              Formally appointed board members, linked to their
+              People &amp; HR profiles and ownership records.
+            </p>
+          </div>
+
+          <button class="text-action" data-gov-tab="board">
+            Manage board
+          </button>
+        </div>
+
+        <div class="gov-board-directory-summary">
+          <div>
+            <span>ACTIVE APPOINTMENTS</span>
+            <strong>${counts.active}</strong>
+          </div>
+
+          <div>
+            <span>EXECUTIVE</span>
+            <strong>${counts.executive}</strong>
+          </div>
+
+          <div>
+            <span>NON-EXECUTIVE</span>
+            <strong>${counts.nonExecutive}</strong>
+          </div>
+
+          <div>
+            <span>PENDING</span>
+            <strong>${counts.pending}</strong>
+          </div>
+        </div>
+
+        ${counts.unclassified
+          ? `
+            <div class="gov-board-directory-warning">
+              ${counts.unclassified} active appointment(s) require
+              classification review. They are retained in the register
+              and excluded from executive and non-executive totals.
+            </div>
+          `
+          : ''}
+
+        <div class="gov-board-member-grid">
+          ${sortedMembers.map(boardMemberCard).join('') || `
+            <div class="gov-board-directory-empty">
+              <h3>No active board appointments</h3>
+              <p>
+                No current officeholders or board members have been
+                formally appointed in Governance. Add a board appointment
+                to populate this directory.
+              </p>
+              <button class="button button-outline" data-gov-tab="board">
+                Open board register
+              </button>
+            </div>
+          `}
+        </div>
+
+        <p class="gov-board-directory-note">
+          Board positions are determined by formal Governance appointments.
+          Shareholding figures are drawn from the Ownership Register.
+          A Director or Shareholder relationship in People &amp; HR does not
+          independently establish a board appointment or share allocation.
+        </p>
+      </section>
+    `;
+  }
+
+  /* =========================================
+     OVERVIEW
+  ========================================= */
+
+  function overview() {
+    const board = boardRecords();
+    const boardSummary = boardCounts();
+    const holders = ownershipRecords();
+
+    const openResolutions = db.resolutions.filter(item =>
+      ['Draft', 'Pending', 'Under review'].includes(item.status)
+    ).length;
+
+    return `
+      <div class="gov-metrics">
+        <article class="gov-metric">
+          <small>ACTIVE APPOINTMENTS</small>
+          <strong>${String(boardSummary.active).padStart(2, '0')}</strong>
+          <span>Current formal board appointments</span>
+        </article>
+
+        <article class="gov-metric">
+          <small>EXECUTIVE MEMBERS</small>
+          <strong>${String(boardSummary.executive).padStart(2, '0')}</strong>
+          <span>Active executive appointments</span>
+        </article>
+
+        <article class="gov-metric">
+          <small>NON-EXECUTIVE MEMBERS</small>
+          <strong>${String(boardSummary.nonExecutive).padStart(2, '0')}</strong>
+          <span>Active non-executive appointments</span>
+        </article>
+
+        <article class="gov-metric">
+          <small>OPEN DECISIONS</small>
+          <strong>${String(openResolutions).padStart(2, '0')}</strong>
+          <span>Draft or pending resolutions</span>
+        </article>
+      </div>
+
+      ${boardStructure()}
+
+      <div class="gov-overview-grid">
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <div class="section-kicker">BOARD REGISTER</div>
+              <h2>Board appointments</h2>
+              <p>Personnel and formal appointment information.</p>
+            </div>
+
+            <button class="text-action" data-gov-tab="board">
+              View register
+            </button>
+          </div>
+
+          ${board.slice(0, 5).map(({ person, appointment, relationshipActive }) => `
+            <div class="gov-list-row">
+              ${profileImage(person)}
+
+              <div class="gov-list-main">
+                <strong>${esc(fullName(person))}</strong>
+                <small>
+                  ${esc(
+                    appointment
+                      ? boardPositionLabel(appointment)
+                      : 'Appointment not recorded'
+                  )}
+                  · ${esc(person.id)}
+                </small>
+              </div>
+
+              ${pill(
+                appointment?.status ||
+                (relationshipActive ? 'Not appointed' : 'Relationship changed')
+              )}
+            </div>
+          `).join('') || `
+            <p class="gov-empty">
+              No personnel currently have a Director relationship
+              or linked appointment in People &amp; HR.
+            </p>
+          `}
+        </section>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <div>
+              <div class="section-kicker">FORMAL DECISIONS</div>
+              <h2>Recent resolutions</h2>
+              <p>Recorded proposals, approvals and formal outcomes.</p>
+            </div>
+
+            <button class="text-action" data-gov-tab="resolutions">
+              View register
+            </button>
+          </div>
+
+          ${db.resolutions.slice(0, 4).map(resolution => `
+            <div class="gov-decision">
+              <div>
+                <strong>${esc(resolution.title)}</strong>
+                <small>
+                  ${esc(resolution.reference || resolution.id)}
+                  · ${esc(resolution.date || 'Date not recorded')}
+                </small>
+              </div>
+
+              ${pill(resolution.status)}
+            </div>
+          `).join('') || `
+            <p class="gov-empty">
+              No resolutions have been recorded.
+            </p>
+          `}
+        </section>
+      </div>
+
+      <section class="panel gov-ownership-preview">
+        <div class="panel-heading">
+          <div>
+            <div class="section-kicker">OWNERSHIP &amp; CAPITAL</div>
+            <h2>Ownership register snapshot</h2>
+            <p>
+              Shareholders are sourced from People &amp; HR.
+              Share quantities appear only when recorded.
+            </p>
+          </div>
+
+          <button class="text-action" data-gov-tab="ownership">
+            Open ownership register
+          </button>
+        </div>
+
+        ${ownershipTable(holders.slice(0, 5))}
+
+        <p class="gov-disclaimer">
+          A Shareholder relationship does not by itself establish
+          a share quantity, issued capital, voting rights
+          or beneficial ownership.
+        </p>
+      </section>
+    `;
+  }
+
+  /* =========================================
+     OWNERSHIP TABLE
+  ========================================= */
+
+  function ownershipTable(records, showActions = false) {
+    return `
+      <div class="gov-table-wrap">
+        <table class="gov-table">
+          <thead>
+            <tr>
+              <th>Shareholder</th>
+              <th>Personnel ID</th>
+              <th>Share class</th>
+              <th>Shares</th>
+              <th>Recorded proportion</th>
+              <th>Record status</th>
+              ${showActions ? '<th>Actions</th>' : ''}
+            </tr>
+          </thead>
+
+          <tbody>
+            ${records.map(({ person, ownership, relationshipActive }) => `
+              <tr>
+                <td>
+                  <div class="gov-person-cell">
+                    ${profileImage(person)}
+                    <strong>${esc(fullName(person))}</strong>
+                  </div>
+                  ${!relationshipActive
+                    ? '<small>People &amp; HR relationship changed</small>'
+                    : ''}
+                </td>
+
+                <td>${esc(person.id)}</td>
+                <td>${esc(ownership?.className || 'Not recorded')}</td>
+                <td>${ownership ? fmt(ownership.shares) : 'Not recorded'}</td>
+                <td>
+                  ${ownership
+                    ? percentage(ownership.shares, ownership.status)
+                    : '—'}
+                </td>
+                <td>${pill(ownership?.status || 'Not recorded')}</td>
+
+                ${showActions ? `
+                  <td>
+                    <div class="gov-row-actions">
+                      ${ownership ? `
+                        <button
+                          class="gov-row-action"
+                          data-gov-ownership-edit="${esc(ownership.id)}"
+                        >
+                          Edit
+                        </button>
+                      ` : ''}
+
+                      <button
+                        class="gov-row-action"
+                        data-gov-person-ownership-add="${esc(person.id)}"
+                      >
+                        Add entry
+                      </button>
+                    </div>
+                  </td>
+                ` : ''}
+              </tr>
+            `).join('') || `
+              <tr>
+                <td colspan="${showActions ? 7 : 6}">
+                  <div class="gov-empty">
+                    No People &amp; HR shareholder records found.
+                  </div>
+                </td>
+              </tr>
+            `}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  /* =========================================
+     BOARD REGISTER
+  ========================================= */
+
+  function boardRegister() {
+    const records = boardRecords().filter(({ person, appointment }) => {
+      const searchable = [
+        fullName(person),
+        person.id,
+        person.email,
+        person.phone,
+        person.department,
+        person.title,
+        appointment?.role,
+        appointment?.category,
+        appointment?.classification,
+        appointment?.status
+      ].join(' ').toLowerCase();
+
+      return searchable.includes(query);
+    });
+
+    const summary = boardCounts();
+
+    return `
+      <section class="panel gov-register">
+        <div class="gov-register-head">
+          <div>
+            <div class="section-kicker">BOARD REGISTER</div>
+            <h2>Board &amp; appointments</h2>
+            <p>
+              ${records.length} board member record(s).
+              Member identity is managed in People &amp; HR.
+            </p>
+          </div>
+
+          <div class="gov-register-actions">
+            <input
+              class="gov-search"
+              id="gov-search"
+              value="${esc(query)}"
+              placeholder="Search board members..."
+              aria-label="Search board members"
+            >
+
+            <button class="button button-outline" data-gov="export">
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="gov-board-summary">
+          <div><small>CEO</small><strong>${summary.CEO}</strong></div>
+          <div><small>COO</small><strong>${summary.COO}</strong></div>
+          <div><small>CFO</small><strong>${summary.CFO}</strong></div>
+          <div><small>CTO</small><strong>${summary.CTO}</strong></div>
+          <div><small>Executive</small><strong>${summary.executive}</strong></div>
+          <div><small>Non-Executive</small><strong>${summary.nonExecutive}</strong></div>
+        </div>
+
+        <div class="gov-table-wrap">
+          <table class="gov-table">
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Personnel ID</th>
+                <th>Appointment / office</th>
+                <th>Classification</th>
+                <th>Department</th>
+                <th>Phone</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+
+            <tbody>
+              ${records.map(({ person, appointment, relationshipActive }) => `
+                <tr>
+                  <td>
+                    <div class="gov-person-cell">
+                      ${profileImage(person)}
+                      <strong>${esc(fullName(person))}</strong>
+                    </div>
+                    ${!relationshipActive
+                      ? '<small>Director relationship changed</small>'
+                      : ''}
+                  </td>
+
+                  <td>${esc(person.id)}</td>
+
+                  <td>
+                    ${appointment
+                      ? esc(boardPositionLabel(appointment))
+                      : '<span>Appointment not recorded</span>'}
+                    <small>
+                      ${esc(appointment?.appointed || 'Appointment date not recorded')}
+                    </small>
+                  </td>
+
+                  <td>
+                    ${appointment
+                      ? classificationPill(appointment)
+                      : pill('Not appointed')}
+                  </td>
+
+                  <td>${esc(person.department || 'Not assigned')}</td>
+                  <td>${esc(person.phone || 'Not recorded')}</td>
+                  <td>${esc(person.email || 'Not recorded')}</td>
+
+                  <td>
+                    ${pill(
+                      appointment?.status ||
+                      (relationshipActive ? 'Not appointed' : 'Relationship changed')
+                    )}
+                  </td>
+
+                  <td>
+                    <button
+                      class="gov-row-action"
+                      data-gov-person-edit="${esc(person.id)}"
+                    >
+                      ${appointment ? 'Edit appointment' : 'Add appointment'}
+                    </button>
+                  </td>
+                </tr>
+              `).join('') || `
+                <tr>
+                  <td colspan="9">
+                    <div class="gov-empty">
+                      No Directors are currently recorded in People &amp; HR.
+                      Add or update a person's Director relationship there
+                      to make them eligible for a new board appointment.
+                    </div>
+                  </td>
+                </tr>
+              `}
+            </tbody>
+          </table>
+        </div>
+
+        <p class="gov-disclaimer">
+          Officeholder and composition totals include active formal
+          appointments only. Pending, ended and suspended appointments
+          remain visible in this register but are not current appointments.
+          Legacy appointments without a recognized position are marked
+          Classification required and excluded from composition totals.
+        </p>
+      </section>
+    `;
+  }
+
+  /* =========================================
+     OWNERSHIP REGISTER
+  ========================================= */
+
+  function ownershipRegister() {
+    const records = ownershipRecords().filter(({ person, ownership }) => {
+      const searchable = [
+        fullName(person),
+        person.id,
+        person.email,
+        person.phone,
+        ownership?.className,
+        ownership?.status
+      ].join(' ').toLowerCase();
+
+      return searchable.includes(query);
+    });
+
+    return `
+      <section class="panel gov-register">
+        <div class="gov-register-head">
+          <div>
+            <div class="section-kicker">OWNERSHIP REGISTER</div>
+            <h2>Shareholders &amp; ownership entries</h2>
+            <p>
+              ${records.length} register row(s).
+              Multiple entries and share classes are supported.
+            </p>
+          </div>
+
+          <div class="gov-register-actions">
+            <input
+              class="gov-search"
+              id="gov-search"
+              value="${esc(query)}"
+              placeholder="Search shareholders..."
+              aria-label="Search shareholders"
+            >
+
+            <button class="button button-outline" data-gov="export">
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        ${ownershipTable(records, true)}
+
+        <p class="gov-disclaimer">
+          Only Recorded and Issued ownership entries contribute
+          to the recorded share total. No share allocation is
+          inferred from a person's People &amp; HR relationship.
+        </p>
+      </section>
+    `;
+  }
+
+  /* =========================================
+     RESOLUTIONS AND MEETINGS
+  ========================================= */
+
+  function simpleRegister(kind) {
+    const isResolution = kind === 'resolutions';
+    const records = db[kind] || [];
+
+    const filtered = records.filter(record =>
+      JSON.stringify(record).toLowerCase().includes(query)
+    );
+
+    const heading = isResolution
+      ? 'Resolutions register'
+      : 'Meeting records';
+
+    const headers = isResolution
+      ? [
+          'Resolution',
+          'Type',
+          'Date',
+          'Reference',
+          'Responsible',
+          'Status',
+          ''
+        ]
+      : [
+          'Meeting',
+          'Type',
+          'Date',
+          'Attendees',
+          'Record status',
+          ''
+        ];
+
+    return `
+      <section class="panel gov-register">
+        <div class="gov-register-head">
+          <div>
+            <div class="section-kicker">${kind.toUpperCase()} REGISTER</div>
+            <h2>${heading}</h2>
+            <p>${filtered.length} recorded item(s).</p>
+          </div>
+
+          <div class="gov-register-actions">
+            <input
+              class="gov-search"
+              id="gov-search"
+              value="${esc(query)}"
+              placeholder="Search records..."
+              aria-label="Search records"
+            >
+
+            <button class="button button-outline" data-gov="export">
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="gov-table-wrap">
+          <table class="gov-table">
+            <thead>
+              <tr>
+                ${headers.map(header => `<th>${header}</th>`).join('')}
+              </tr>
+            </thead>
+
+            <tbody>
+              ${filtered.map(record => isResolution ? `
+                <tr>
+                  <td>
+                    <strong>${esc(record.title)}</strong>
+                    <small>${esc(record.summary || '')}</small>
+                  </td>
+                  <td>${esc(record.type)}</td>
+                  <td>${esc(record.date)}</td>
+                  <td>${esc(record.reference || record.id)}</td>
+                  <td>${esc(record.owner || 'Not assigned')}</td>
+                  <td>${pill(record.status)}</td>
+                  <td>
+                    <button
+                      class="gov-row-action"
+                      data-gov-edit="${esc(record.id)}"
+                    >
+                      Open / edit
+                    </button>
+                  </td>
+                </tr>
+              ` : `
+                <tr>
+                  <td>
+                    <strong>${esc(record.title)}</strong>
+                    <small>${esc(record.id)}</small>
+                  </td>
+                  <td>${esc(record.kind)}</td>
+                  <td>${esc(record.date)}</td>
+                  <td>${esc(
+                    (record.attendeeIds || [])
+                      .map(id => {
+                        const person = personById(id);
+                        const appointment = appointmentFor(id);
+
+                        if (!person) return id;
+
+                        return appointment
+                          ? `${fullName(person)} (${boardPositionLabel(appointment)})`
+                          : fullName(person);
+                      })
+                      .join(', ') || record.attendees || 'Not recorded'
+                  )}</td>
+                  <td>${pill(record.status)}</td>
+                  <td>
+                    <button
+                      class="gov-row-action"
+                      data-gov-edit="${esc(record.id)}"
+                    >
+                      Open / edit
+                    </button>
+                  </td>
+                </tr>
+              `).join('') || `
+                <tr>
+                  <td colspan="${headers.length}">
+                    <div class="gov-empty">
+                      No records have been created.
+                    </div>
+                  </td>
+                </tr>
+              `}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    `;
+  }
+
+  /* =========================================
+     RENDER
+  ========================================= */
+
+  function render() {
+    if (!root) return;
+
+    let body;
+
+    if (tab === 'overview') {
+      body = overview();
+    } else if (tab === 'board') {
+      body = boardRegister();
+    } else if (tab === 'ownership') {
+      body = ownershipRegister();
+    } else if (
+      tab === 'resolutions' ||
+      tab === 'meetings'
+    ) {
+      body = simpleRegister(tab);
+    } else {
+      tab = 'overview';
+      body = overview();
+    }
+
+    shell(body);
+    refreshProfileImages();
+  }
+
+  /* =========================================
+     FORM HELPERS
+  ========================================= */
+
+  function inputField(
+    label,
+    name,
+    type = 'text',
+    value = '',
+    required = true
+  ) {
+    return `
+      <label>
+        ${label}${required ? ' *' : ''}
+
+        <input
+          name="${name}"
+          type="${type}"
+          value="${esc(value)}"
+          ${required ? 'required' : ''}
+          ${type === 'number' ? 'min="1" step="1"' : ''}
+        >
+      </label>
+    `;
+  }
+
+  function selectField(
+    label,
+    name,
+    options,
+    selected = ''
+  ) {
+    return `
+      <label>
+        ${label}
+
+        <select name="${name}">
+          ${options.map(option => `
+            <option
+              value="${esc(option)}"
+              ${selected === option ? 'selected' : ''}
+            >
+              ${esc(option)}
+            </option>
+          `).join('')}
+        </select>
+      </label>
+    `;
+  }
+
+  function textareaField(label, name, value = '') {
+    return `
+      <label class="gov-full">
+        ${label}
+        <textarea name="${name}" rows="3">${esc(value)}</textarea>
+      </label>
+    `;
+  }
+
+  /* =========================================
+     BOARD FORM
+  ========================================= */
+
+  function boardFields(record = {}) {
+    const linkedPerson = personById(record.personId);
+
+    const normalized = normalizePosition(
+      record.category,
+      record.role
+    );
+
+    const selectedPosition = BOARD_POSITIONS.some(
+      item => item.value === normalized
+    ) ? normalized : '';
+
+    const relationshipChanged =
+      linkedPerson &&
+      !hasRelationship(linkedPerson, 'Director');
+
+    const legacyPosition = normalized === 'Unclassified';
+
+    return `
+      <label class="gov-full">
+        People &amp; HR Director *
+
+        <select name="personId" required>
+          ${linkedPersonOptions(record.personId || '', 'Director')}
+        </select>
+
+        <small>
+          Select an existing Director from People &amp; HR.
+          Personnel identity, contact information, department
+          and photograph remain managed by People &amp; HR.
+        </small>
+
+        ${relationshipChanged ? `
+          <small class="gov-form-warning">
+            This person's Director relationship has changed.
+            The existing Governance appointment is retained.
+            Verify the person's eligibility before making changes.
+          </small>
+        ` : ''}
+      </label>
+
+      ${legacyPosition ? `
+        <div class="gov-full gov-form-warning">
+          This appointment contains a legacy position or classification
+          that cannot safely be mapped to the current hierarchy.
+          Select the correct position below to classify this record.
+          The original value is preserved until you save a replacement.
+          <small>
+            Previous position: ${esc(record.role || record.category || 'Not recorded')}
+          </small>
+        </div>
+      ` : ''}
+
+      <label class="gov-full">
+        Board position / appointment *
+
+        <select name="category" required>
+          ${boardPositionOptions(selectedPosition)}
+        </select>
+
+        <small>
+          Select one of the six defined board positions.
+          Classification is assigned automatically.
+        </small>
+      </label>
+
+      <label>
+        Classification
+
+        <input
+          type="text"
+          value="${esc(
+            selectedPosition
+              ? positionDetails(selectedPosition).classification
+              : 'Select a position'
+          )}"
+          readonly
+          data-gov-classification
+        >
+      </label>
+
+      ${inputField(
+        'Effective / appointment date',
+        'appointed',
+        'date',
+        record.appointed || '',
+        false
+      )}
+
+      ${inputField(
+        'Term end date',
+        'termEnd',
+        'date',
+        record.termEnd || '',
+        false
+      )}
+
+      ${selectField(
+        'Appointment status',
+        'status',
+        ['Active', 'Pending', 'Ended', 'Suspended'],
+        record.status || 'Active'
+      )}
+
+      ${textareaField(
+        'Appointment notes',
+        'notes',
+        record.notes || ''
+      )}
+    `;
+  }
+
+  /* =========================================
+     FORM CONTENT
+  ========================================= */
+
+  function fields(type, record = {}) {
+    let content = '';
+
+    if (type === 'board') {
+      content = boardFields(record);
+    }
+
+    if (type === 'ownership') {
+      content = `
+        <label class="gov-full">
+          People &amp; HR shareholder *
+
+          <select name="personId" required>
+            ${linkedPersonOptions(record.personId || '', 'Shareholder')}
+          </select>
+
+          <small>
+            Select an existing Shareholder from People &amp; HR.
+            Personnel identity and photograph remain linked
+            to the original personnel record.
+          </small>
+        </label>
+
+        ${selectField(
+          'Share class',
+          'className',
+          ['Ordinary', 'Preference', 'Founder', 'Other'],
+          record.className || 'Ordinary'
+        )}
+
+        ${inputField(
+          'Shares',
+          'shares',
+          'number',
+          record.shares ?? ''
+        )}
+
+        <label>
+          Recorded proportion
+
+          <input
+            type="text"
+            name="proportion"
+            value="${esc(
+              ownershipPreview(
+                record.shares,
+                record.id || null,
+                record.status || 'Recorded'
+              )
+            )}"
+            readonly
+          >
+
+          <small>
+            Automatically calculated against the total of
+            qualifying recorded ownership entries.
+          </small>
+        </label>
+
+        ${inputField(
+          'Effective date',
+          'asOf',
+          'date',
+          record.asOf || '',
+          false
+        )}
+
+        ${selectField(
+          'Record status',
+          'status',
+          [
+            'Proposed',
+            'Recorded',
+            'Issued',
+            'Transferred',
+            'Cancelled'
+          ],
+          record.status || 'Recorded'
+        )}
+
+        ${textareaField(
+          'Ownership record notes',
+          'notes',
+          record.notes || ''
+        )}
+      `;
+    }
+
+    if (type === 'resolutions') {
+      content = `
+        ${inputField(
+          'Resolution title',
+          'title',
+          'text',
+          record.title || ''
+        )}
+
+        ${selectField(
+          'Resolution type',
+          'type',
+          [
+            'Board resolution',
+            'Shareholder resolution',
+            'Written resolution',
+            'Committee resolution',
+            'Other'
+          ],
+          record.type || 'Board resolution'
+        )}
+
+        ${inputField(
+          'Decision date',
+          'date',
+          'date',
+          record.date || ''
+        )}
+
+        ${inputField(
+          'Reference number',
+          'reference',
+          'text',
+          record.reference || '',
+          false
+        )}
+
+        <label class="gov-full">
+          Responsible board member
+
+          <select name="ownerPersonId">
+            <option value="">Select a board member (optional)</option>
+
+            ${boardRecords().map(({ person, appointment }) => `
+              <option
+                value="${esc(person.id)}"
+                ${record.ownerPersonId === person.id ? 'selected' : ''}
+              >
+                ${esc(fullName(person))}
+                · ${esc(
+                  appointment
+                    ? boardPositionLabel(appointment)
+                    : 'Appointment not recorded'
+                )}
+              </option>
+            `).join('')}
+          </select>
+        </label>
+
+        ${inputField(
+          'Responsible person / office',
+          'owner',
+          'text',
+          record.owner || '',
+          false
+        )}
+
+        ${selectField(
+          'Status',
+          'status',
+          [
+            'Draft',
+            'Pending',
+            'Under review',
+            'Approved',
+            'Rejected',
+            'Withdrawn'
+          ],
+          record.status || 'Draft'
+        )}
+
+        ${textareaField(
+          'Summary / decision text',
+          'summary',
+          record.summary || ''
+        )}
+      `;
+    }
+
+    if (type === 'meetings') {
+      const selectedAttendees = Array.isArray(record.attendeeIds)
+        ? record.attendeeIds
+        : [];
+
+      const board = boardRecords();
+      const boardIds = new Set(board.map(item => item.person.id));
+
+      const otherPeople = people()
+        .filter(person => !boardIds.has(person.id))
+        .sort((a, b) =>
+          fullName(a).localeCompare(fullName(b))
+        );
+
+      content = `
+        ${inputField(
+          'Meeting title',
+          'title',
+          'text',
+          record.title || ''
+        )}
+
+        ${selectField(
+          'Meeting type',
+          'kind',
+          [
+            'Board meeting',
+            'Shareholder meeting',
+            'Committee meeting',
+            'Annual general meeting',
+            'Special meeting',
+            'Other'
+          ],
+          record.kind || 'Board meeting'
+        )}
+
+        ${inputField(
+          'Meeting date',
+          'date',
+          'date',
+          record.date || ''
+        )}
+
+        ${selectField(
+          'Record status',
+          'status',
+          [
+            'Scheduled',
+            'Held — minutes pending',
+            'Minutes recorded',
+            'Cancelled'
+          ],
+          record.status || 'Scheduled'
+        )}
+
+        <label class="gov-full">
+          Attendees
+
+          <select name="attendeeIds" multiple size="8">
+            <optgroup label="Board members">
+              ${board.map(({ person, appointment }) => `
+                <option
+                  value="${esc(person.id)}"
+                  ${selectedAttendees.includes(person.id) ? 'selected' : ''}
+                >
+                  ${esc(fullName(person))}
+                  · ${esc(
+                    appointment
+                      ? boardPositionLabel(appointment)
+                      : 'No appointment'
+                  )}
+                </option>
+              `).join('')}
+            </optgroup>
+
+            <optgroup label="Other People &amp; HR personnel">
+              ${otherPeople.map(person => `
+                <option
+                  value="${esc(person.id)}"
+                  ${selectedAttendees.includes(person.id) ? 'selected' : ''}
+                >
+                  ${esc(fullName(person))} · ${esc(person.id)}
+                </option>
+              `).join('')}
+            </optgroup>
+          </select>
+
+          <small>
+            Board members are listed first according to the
+            Governance hierarchy. Select additional attendees
+            from People &amp; HR where necessary.
+          </small>
+        </label>
+
+        ${textareaField(
+          'Agenda / minutes notes',
+          'notes',
+          record.notes || ''
+        )}
+      `;
+    }
+
     return content;
   }
-  function openForm(type,id){const list=({board:'people',ownership:'holders',resolutions:'resolutions',meetings:'meetings'})[type],p=id?db[list].find(x=>x.id===id):null;modal={type,id,list};const title=({board:'Board appointment',ownership:'Ownership record',resolutions:'Formal resolution',meetings:'Meeting record'})[type];const wrap=document.createElement('div');wrap.className='gov-modal-backdrop';wrap.id='gov-modal';wrap.innerHTML=`<section class="gov-modal" role="dialog" aria-modal="true" aria-labelledby="gov-modal-title"><header><div><div class="section-kicker">GOVERNANCE · ${p?'UPDATE RECORD':'NEW RECORD'}</div><h2 id="gov-modal-title">${p?'Edit':'Create'} ${title.toLowerCase()}</h2></div><button type="button" class="modal-close" data-gov="close" aria-label="Close">×</button></header><form id="gov-form"><div class="gov-form-grid">${fields(type,p||{})}</div><div class="gov-form-foot"><button type="button" class="button button-quiet" data-gov="close">Cancel</button><button class="button button-primary" type="submit">${p?'Save changes':'Create record'}</button></div><p class="gov-disclaimer">Prototype only. Do not use this register as a statutory company register, legal record, share certificate or filing instruction.</p></form></section>`;document.body.append(wrap);wrap.querySelector('input')?.focus();}
-  function exportCSV(){const data=db[({board:'people',ownership:'holders',resolutions:'resolutions',meetings:'meetings'})[tab]]||[];if(!data.length){window.NEMSApp.toast('There are no records to export.');return;}const keys=[...new Set(data.flatMap(x=>Object.keys(x)))];const csv=[keys.join(','),...data.map(x=>keys.map(k=>'"'+String(x[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');const a=document.createElement('a'),u=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.href=u;a.download=`nems-governance-${tab}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);window.NEMSApp.toast('Governance register exported.');}
-  document.addEventListener('click',e=>{const t=e.target.closest('[data-gov-tab],[data-gov],[data-gov-edit]');if(!t)return;if(t.dataset.govTab){tab=t.dataset.govTab;query='';render();return;}if(t.dataset.govEdit){const type=tab==='board'?'board':tab==='ownership'?'ownership':tab==='resolutions'?'resolutions':'meetings';openForm(type,t.dataset.govEdit);return;}if(t.dataset.gov==='back'){window.NEMSNavigation.showPage('dashboard');return;}if(t.dataset.gov==='new'){const type=tab==='overview'?'board':tab;openForm(type);return;}if(t.dataset.gov==='close'){document.getElementById('gov-modal')?.remove();modal=null;return;}if(t.dataset.gov==='export')exportCSV();});
-  document.addEventListener('input',e=>{if(e.target.id==='gov-search'){const pos=e.target.selectionStart;query=e.target.value.toLowerCase();render();const el=document.getElementById('gov-search');el.focus();el.setSelectionRange(pos,pos);}});
-  document.addEventListener('submit',e=>{if(e.target.id!=='gov-form')return;e.preventDefault();const f=new FormData(e.target),v=Object.fromEntries(f.entries()),{type,id,list}=modal;if(type==='ownership'){v.shares=Math.max(0,Math.floor(Number(v.shares)||0));if(!v.shares){window.NEMSApp.toast('Enter a share quantity greater than zero.');return;}}if((type==='board'||type==='ownership')&&v.personId){const linked=(window.NEMSPeople?.people||[]).find(x=>x.id===v.personId);if(linked){v.name=`${linked.firstName} ${linked.lastName}`;if(type==='board')v.email=linked.email;}}const record={...v,id:id||`${({board:'GOV',ownership:'OWN',resolutions:'RES',meetings:'MTG'})[type]}-${Date.now().toString().slice(-7)}`};if(id){const i=db[list].findIndex(x=>x.id===id);if(i>=0)db[list][i]=record;}else db[list].unshift(record);save();document.getElementById('gov-modal')?.remove();modal=null;render();window.NEMSApp.toast(id?'Governance record updated.':'Governance record created.');});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('gov-modal')?.remove();modal=null;}});
-  window.NEMS_Governance={render,getSummary(){return {total:db.people.length+db.holders.length+db.resolutions.length+db.meetings.length,open:db.resolutions.filter(x=>['Draft','Pending','Under review'].includes(x.status)).length};},resetDemo(){db=clone(seed);save();render();}};
-  window.addEventListener('nems:state-change',()=>{if(location.hash==='#governance')render();});window.addEventListener('storage',e=>{if(e.key===KEY&&e.newValue){try{db=JSON.parse(e.newValue);if(location.hash==='#governance')render();}catch(_){}}});
+
+  /* =========================================
+     OPEN FORM
+  ========================================= */
+
+  function openForm(
+    type,
+    id = null,
+    personId = null,
+    forceNew = false
+  ) {
+    const list = listForType[type];
+
+    if (!list) return;
+
+    let record = id
+      ? db[list].find(item => item.id === id) || null
+      : null;
+
+    if (type === 'board' && personId && !id) {
+      record = appointmentFor(personId);
+    }
+
+    if (type === 'ownership' && personId && !forceNew) {
+      record = ownershipFor(personId);
+    }
+
+    if (type === 'ownership' && forceNew) {
+      record = null;
+    }
+
+    modal = {
+      type,
+      id: record?.id || null,
+      list,
+      personId: record?.personId || personId || null
+    };
+
+    const linkedPerson = modal.personId
+      ? personById(modal.personId)
+      : null;
+
+    const isEditing = Boolean(record);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'gov-modal-backdrop';
+    wrap.id = 'gov-modal';
+
+    wrap.innerHTML = `
+      <section
+        class="gov-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gov-modal-title"
+      >
+        <header>
+          <div>
+            <div class="section-kicker">
+              GOVERNANCE · ${isEditing ? 'UPDATE RECORD' : 'NEW RECORD'}
+            </div>
+
+            <h2 id="gov-modal-title">
+              ${isEditing ? 'Edit' : 'Create'}
+              ${typeLabels[type].toLowerCase()}
+            </h2>
+          </div>
+
+          <button
+            type="button"
+            class="modal-close"
+            data-gov="close"
+            aria-label="Close"
+          >
+            <img
+              src="https://api.iconify.design/lucide/x.svg?color=%238b929e"
+              alt=""
+              aria-hidden="true"
+            >
+          </button>
+        </header>
+
+        ${linkedPerson ? `
+          <div class="gov-linked-person">
+            ${profileImage(linkedPerson)}
+
+            <div>
+              <strong>${esc(fullName(linkedPerson))}</strong>
+              <small>
+                ${esc(linkedPerson.id)}
+                · ${esc(linkedPerson.email || 'No email recorded')}
+              </small>
+            </div>
+          </div>
+        ` : ''}
+
+        <form id="gov-form">
+          <div class="gov-form-grid">
+            ${fields(type, {
+              ...(record || {}),
+              personId: modal.personId || ''
+            })}
+          </div>
+
+          <div class="gov-form-foot">
+            <button
+              type="button"
+              class="button button-quiet"
+              data-gov="close"
+            >
+              Cancel
+            </button>
+
+            <button class="button button-primary" type="submit">
+              ${isEditing ? 'Save changes' : 'Create record'}
+            </button>
+          </div>
+
+          <p class="gov-disclaimer">
+            Governance records are stored in this browser prototype.
+            They are not a statutory register or legal filing.
+          </p>
+        </form>
+      </section>
+    `;
+
+    document.getElementById('gov-modal')?.remove();
+    document.body.append(wrap);
+
+    if (type === 'ownership') {
+      updateOwnershipProportion();
+    }
+
+    refreshProfileImages();
+
+    wrap.querySelector('input, select')?.focus();
+  }
+
+  /* =========================================
+     CSV EXPORT
+  ========================================= */
+
+  function exportCSV() {
+    let data = [];
+
+    if (tab === 'board') {
+      data = boardRecords().map(({ person, appointment, relationshipActive }) => ({
+        personnelId: person.id,
+        name: fullName(person),
+        department: person.department || '',
+        phone: person.phone || '',
+        email: person.email || '',
+        boardPosition: appointment
+          ? boardPositionLabel(appointment)
+          : '',
+        positionCode: appointment?.category || '',
+        classification: appointment
+          ? boardClassification(appointment)
+          : '',
+        appointmentDate: appointment?.appointed || '',
+        termEnd: appointment?.termEnd || '',
+        appointmentStatus: appointment?.status || '',
+        directorRelationshipActive: relationshipActive ? 'Yes' : 'No',
+        notes: appointment?.notes || ''
+      }));
+    } else if (tab === 'ownership') {
+      data = ownershipRecords().map(({ person, ownership, relationshipActive }) => ({
+        ownershipRecordId: ownership?.id || '',
+        personnelId: person.id,
+        name: fullName(person),
+        phone: person.phone || '',
+        email: person.email || '',
+        shareClass: ownership?.className || '',
+        shares: ownership?.shares ?? '',
+        recordedProportion: ownership
+          ? percentage(ownership.shares, ownership.status)
+          : '',
+        effectiveDate: ownership?.asOf || '',
+        status: ownership?.status || 'Not recorded',
+        shareholderRelationshipActive: relationshipActive ? 'Yes' : 'No',
+        notes: ownership?.notes || ''
+      }));
+    } else {
+      data = db[tab] || [];
+    }
+
+    if (!data.length) {
+      window.NEMSApp?.toast('There are no records to export.');
+      return;
+    }
+
+    const keys = [
+      ...new Set(data.flatMap(item => Object.keys(item)))
+    ];
+
+    const csv = [
+      keys.join(','),
+      ...data.map(item =>
+        keys.map(key =>
+          '"' + String(item[key] ?? '').replace(/"/g, '""') + '"'
+        ).join(',')
+      )
+    ].join('\n');
+
+    const url = URL.createObjectURL(
+      new Blob([csv], {
+        type: 'text/csv;charset=utf-8'
+      })
+    );
+
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `nems-governance-${tab}.csv`;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    window.NEMSApp?.toast('Governance register exported.');
+  }
+
+  /* =========================================
+     CLICK EVENTS
+  ========================================= */
+
+  document.addEventListener('click', event => {
+    const target = event.target.closest([
+      '[data-gov-tab]',
+      '[data-gov]',
+      '[data-gov-edit]',
+      '[data-gov-person-edit]',
+      '[data-gov-ownership-edit]',
+      '[data-gov-person-ownership-add]'
+    ].join(', '));
+
+    if (!target) return;
+
+    if (target.dataset.govTab) {
+      tab = target.dataset.govTab;
+      query = '';
+      render();
+      return;
+    }
+
+    if (target.dataset.govPersonEdit) {
+      openForm('board', null, target.dataset.govPersonEdit);
+      return;
+    }
+
+    if (target.dataset.govOwnershipEdit) {
+      openForm('ownership', target.dataset.govOwnershipEdit);
+      return;
+    }
+
+    if (target.dataset.govPersonOwnershipAdd) {
+      openForm(
+        'ownership',
+        null,
+        target.dataset.govPersonOwnershipAdd,
+        true
+      );
+      return;
+    }
+
+    if (target.dataset.govEdit) {
+      openForm(tab, target.dataset.govEdit);
+      return;
+    }
+
+    if (target.dataset.gov === 'back') {
+      window.NEMSNavigation?.showPage('dashboard');
+      return;
+    }
+
+    if (target.dataset.gov === 'new') {
+      if (tab === 'overview') {
+        tab = 'board';
+        query = '';
+        render();
+      }
+
+      if (tab === 'board' && !directors().length) {
+        window.NEMSApp?.toast(
+          'Add a Director relationship to a person in People & HR first.'
+        );
+        return;
+      }
+
+      if (tab === 'ownership' && !shareholders().length) {
+        window.NEMSApp?.toast(
+          'Add a Shareholder relationship to a person in People & HR first.'
+        );
+        return;
+      }
+
+      if (!listForType[tab]) {
+        window.NEMSApp?.toast(
+          'Select a Governance register before creating a record.'
+        );
+        return;
+      }
+
+      openForm(tab);
+      return;
+    }
+
+    if (target.dataset.gov === 'close') {
+      document.getElementById('gov-modal')?.remove();
+      modal = null;
+      return;
+    }
+
+    if (target.dataset.gov === 'export') {
+      exportCSV();
+    }
+  });
+
+  /* =========================================
+     SEARCH AND FORM INPUT EVENTS
+  ========================================= */
+
+  document.addEventListener('input', event => {
+    if (event.target.name === 'shares') {
+      updateOwnershipProportion();
+      return;
+    }
+
+    if (event.target.id !== 'gov-search') return;
+
+    const position = event.target.selectionStart;
+    query = event.target.value.toLowerCase();
+
+    render();
+
+    const search = document.getElementById('gov-search');
+
+    if (search) {
+      search.focus();
+
+      if (position !== null) {
+        search.setSelectionRange(position, position);
+      }
+    }
+  });
+
+  document.addEventListener('change', event => {
+    if (
+      event.target.name === 'status' &&
+      event.target.closest('#gov-form') &&
+      modal?.type === 'ownership'
+    ) {
+      updateOwnershipProportion();
+    }
+
+    if (
+      event.target.name === 'category' &&
+      event.target.closest('#gov-form') &&
+      modal?.type === 'board'
+    ) {
+      const classification = event.target.value
+        ? positionDetails(event.target.value).classification
+        : 'Select a position';
+
+      const output = document.querySelector(
+        '[data-gov-classification]'
+      );
+
+      if (output) output.value = classification;
+    }
+  });
+
+  /* =========================================
+     FORM SUBMISSION
+  ========================================= */
+
+  document.addEventListener('submit', event => {
+    if (event.target.id !== 'gov-form') return;
+
+    event.preventDefault();
+
+    if (!modal) return;
+
+    const form = event.target;
+    const formData = new FormData(form);
+    const values = Object.fromEntries(formData.entries());
+
+    delete values.proportion;
+
+    const { type, id, list } = modal;
+
+    /* Validate People & HR-linked records. */
+
+    if (type === 'board' || type === 'ownership') {
+      const linked = personById(values.personId);
+
+      if (!linked) {
+        window.NEMSApp?.toast(
+          'Select a valid People & HR member.'
+        );
+        return;
+      }
+
+      const requiredRelationship = type === 'board'
+        ? 'Director'
+        : 'Shareholder';
+
+      const existingRecord = id
+        ? db[list].find(item => item.id === id)
+        : null;
+
+      const isExistingLinkedRecord =
+        existingRecord &&
+        existingRecord.personId === linked.id;
+
+      if (
+        !hasRelationship(linked, requiredRelationship) &&
+        !isExistingLinkedRecord
+      ) {
+        window.NEMSApp?.toast(
+          `The selected person must have the ${requiredRelationship} relationship in People & HR.`
+        );
+        return;
+      }
+
+      values.personId = linked.id;
+    }
+
+    /* Validate board appointment. */
+
+    if (type === 'board') {
+      const position = BOARD_POSITIONS.find(
+        item => item.value === values.category
+      );
+
+      if (!position) {
+        window.NEMSApp?.toast(
+          'Select a valid board position.'
+        );
+        return;
+      }
+
+      values.category = position.value;
+      values.role = position.label;
+      values.classification = position.classification;
+
+      const isSubmittingActive =
+        values.status === ACTIVE_APPOINTMENT_STATUS;
+
+      /*
+       * Each executive office may have only one active appointment.
+       * Pending, ended and suspended appointments do not occupy a slot.
+       * Exclude the appointment being edited from duplicate checks.
+       */
+
+      if (
+        isSubmittingActive &&
+        ['CEO', 'COO', 'CFO', 'CTO'].includes(values.category)
+      ) {
+        const duplicatePosition = db.appointments.find(item =>
+          item.id !== id &&
+          item.category === values.category &&
+          item.status === ACTIVE_APPOINTMENT_STATUS
+        );
+
+        if (duplicatePosition) {
+          window.NEMSApp?.toast(
+            `An active ${position.label} appointment already exists. Update or end that appointment before assigning this office to another person.`
+          );
+          return;
+        }
+      }
+
+      /*
+       * This prototype permits one appointment record per person.
+       * Editing an existing appointment does not create a second one.
+       */
+
+      const duplicatePerson = db.appointments.find(item =>
+        item.personId === values.personId &&
+        item.id !== id &&
+        item.status === ACTIVE_APPOINTMENT_STATUS
+      );
+
+      if (isSubmittingActive && duplicatePerson) {
+        window.NEMSApp?.toast(
+          'This person already has an active Governance appointment. Edit the existing appointment instead.'
+        );
+        return;
+      }
+    }
+
+    /* Validate ownership share quantity. */
+
+    if (type === 'ownership') {
+      const shares = Number(values.shares);
+
+      if (
+        !Number.isSafeInteger(shares) ||
+        shares <= 0
+      ) {
+        window.NEMSApp?.toast(
+          'Enter a valid whole share quantity greater than zero.'
+        );
+        return;
+      }
+
+      values.shares = shares;
+
+      if (!values.className) {
+        window.NEMSApp?.toast('Select a share class.');
+        return;
+      }
+    }
+
+    /* Store meeting attendees using permanent personnel IDs. */
+
+    if (type === 'meetings') {
+      values.attendeeIds = formData.getAll('attendeeIds');
+    }
+
+    /*
+     * When editing a board appointment, locate it by its record ID
+     * first. This ensures changing the linked person updates the same
+     * appointment instead of inserting a second record.
+     */
+
+    let existingIndex = -1;
+
+    if (id) {
+      existingIndex = db[list].findIndex(
+        item => item.id === id
+      );
+    }
+
+    if (type === 'board' && existingIndex < 0) {
+      existingIndex = db[list].findIndex(
+        item => item.personId === values.personId
+      );
+    }
+
+    const existing = existingIndex >= 0
+      ? db[list][existingIndex]
+      : null;
+
+    const prefix = {
+      board: 'APPT',
+      ownership: 'OWN',
+      resolutions: 'RES',
+      meetings: 'MTG'
+    }[type];
+
+    const record = {
+      ...values,
+      id: existing?.id || id || createId(prefix),
+      createdAt: existing?.createdAt || now(),
+      updatedAt: now()
+    };
+
+    if (existingIndex >= 0) {
+      db[list][existingIndex] = record;
+    } else {
+      db[list].unshift(record);
+    }
+
+    if (!save()) return;
+
+    document.getElementById('gov-modal')?.remove();
+    modal = null;
+
+    render();
+
+    window.NEMSApp?.toast(
+      existing
+        ? 'Governance record updated.'
+        : 'Governance record created.'
+    );
+  });
+
+  /* =========================================
+     KEYBOARD EVENTS
+  ========================================= */
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      document.getElementById('gov-modal')?.remove();
+      modal = null;
+    }
+  });
+
+  /* =========================================
+     LIVE PEOPLE & HR SYNCHRONISATION
+  ========================================= */
+
+  function isGovernancePageActive() {
+    return Boolean(
+      root &&
+      (
+        location.hash === '#governance' ||
+        root.querySelector('.gov-heading')
+      )
+    );
+  }
+
+  function refreshFromPeople() {
+    if (isGovernancePageActive()) {
+      render();
+    }
+  }
+
+  window.addEventListener(
+    'nems:people-updated',
+    refreshFromPeople
+  );
+
+  window.addEventListener(
+    'nems:state-change',
+    refreshFromPeople
+  );
+
+  window.addEventListener('storage', event => {
+    if (event.key === KEY && event.newValue) {
+      try {
+        db = normalizeState(JSON.parse(event.newValue));
+
+        if (isGovernancePageActive()) {
+          render();
+        }
+      } catch (_) {
+        console.warn(
+          'Governance storage update could not be read.'
+        );
+      }
+    }
+
+    if (event.key === 'nems-people-demo-v1') {
+      refreshFromPeople();
+    }
+  });
+
+  /* =========================================
+     PUBLIC MODULE API
+  ========================================= */
+
+  window.NEMS_Governance = {
+    render,
+
+    getSummary() {
+      const board = boardCounts();
+
+      return {
+        total:
+          board.total +
+          shareholders().length +
+          db.resolutions.length +
+          db.meetings.length,
+
+        board: board.total,
+        activeAppointments: board.active,
+
+        CEO: board.CEO,
+        COO: board.COO,
+        CFO: board.CFO,
+        CTO: board.CTO,
+
+        executive: board.executive,
+        nonExecutive: board.nonExecutive,
+
+        appointed: board.appointed,
+        pendingAppointments: board.pending,
+        endedAppointments: board.ended,
+        suspendedAppointments: board.suspended,
+        unappointed: board.unappointed,
+        unclassifiedAppointments: board.unclassified,
+
+        shareholders: shareholders().length,
+        resolutions: db.resolutions.length,
+        meetings: db.meetings.length,
+
+        open: db.resolutions.filter(item =>
+          ['Draft', 'Pending', 'Under review'].includes(item.status)
+        ).length,
+
+        recordedShares: recordedShares(),
+        ownershipEntries: db.ownershipEntries.length
+      };
+    },
+
+    getBoardMembers() {
+      return boardRecords().map(({ person, appointment, relationshipActive }) => ({
+        id: person.id,
+        name: fullName(person),
+        email: person.email || '',
+        phone: person.phone || '',
+        department: person.department || '',
+        personnelStatus: person.status || '',
+        relationshipActive,
+
+        appointment: appointment ? {
+          id: appointment.id,
+          position: boardPositionLabel(appointment),
+          positionCode: appointment.category,
+          classification: boardClassification(appointment),
+          appointed: appointment.appointed || '',
+          termEnd: appointment.termEnd || '',
+          status: appointment.status || ''
+        } : null,
+
+        ownership: ownershipSummaryForPerson(person.id),
+
+        photo:
+          window.NEMSPeople?.getPersonPhoto?.(person) || ''
+      }));
+    },
+
+    getLinkedMembers() {
+      const mapPerson = person => ({
+        id: person.id,
+        name: fullName(person),
+        email: person.email || '',
+        phone: person.phone || '',
+        department: person.department || '',
+        status: person.status || '',
+        photo:
+          window.NEMSPeople?.getPersonPhoto?.(person) || ''
+      });
+
+      return {
+        directors: directors().map(mapPerson),
+        shareholders: shareholders().map(mapPerson),
+        boardMembers: this.getBoardMembers()
+      };
+    },
+
+    getOwnershipEntries() {
+      return db.ownershipEntries.map(entry => {
+        const person = personById(entry.personId);
+
+        return {
+          ...entry,
+          person: person ? {
+            id: person.id,
+            name: fullName(person)
+          } : null
+        };
+      });
+    },
+
+    getAppointments() {
+      return db.appointments.map(appointment => {
+        const person = personById(appointment.personId);
+
+        return {
+          ...appointment,
+          person: person ? {
+            id: person.id,
+            name: fullName(person)
+          } : null
+        };
+      });
+    },
+
+    getHierarchy() {
+      return BOARD_POSITIONS.map(position => ({
+        ...position,
+        members: this.getBoardMembers().filter(member =>
+          member.appointment?.positionCode === position.value &&
+          member.appointment?.status === ACTIVE_APPOINTMENT_STATUS
+        )
+      }));
+    },
+
+    refresh: refreshFromPeople
+  };
+
+  /* =========================================
+     INITIAL STATE PERSISTENCE
+  ========================================= */
+
+  try {
+    localStorage.setItem(KEY, JSON.stringify(db));
+  } catch (_) {
+    console.warn('Could not persist initial Governance state.');
+  }
+
 })();

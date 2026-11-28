@@ -709,45 +709,52 @@
   /* =========================================
      PROFILE IMAGE EDITOR
   ========================================= */
+function profileImageEditor(p) {
+  const hasPhoto = !!(p?.photoStored || pendingPhotoBlob);
 
-  function profileImageEditor(p) {
-    const current = getPersonPhoto(p);
+  return `<div class="profile-image-editor">
+    <div class="form-section-label">PROFILE IMAGE</div>
 
-    return `<div class="profile-image-editor">
-      <div class="form-section-label">PROFILE IMAGE</div>
+    <div class="profile-image-editor-content">
+      <div class="profile-image-preview ${hasPhoto ? 'has-photo' : ''}" data-photo-preview>
+        ${personProfileImage(p, 'avatar-large')}
 
-      <div class="profile-image-editor-content">
-        <div class="profile-image-preview" data-photo-preview>
-          ${personProfileImage(p, 'avatar-large')}
-        </div>
-
-        <div class="profile-image-controls">
-          <strong>Personnel photograph</strong>
-          <p>Upload a profile image. It will automatically appear throughout the People &amp; HR module.</p>
-
-          <label class="button button-outline profile-upload-button">
-            Upload or replace image
-            <input
-              type="file"
-              id="person-photo-input"
-              accept="image/jpeg,image/png,image/webp"
-              hidden
-            >
-          </label>
-
-          <button
-            type="button"
-            class="button button-quiet"
-            data-people-action="remove-photo"
-            ${p && (p.photoStored || current) ? '' : 'disabled'}
-          >Remove profile image</button>
-
-          <small>Accepted formats: JPG, PNG and WebP. Maximum size: 5 MB.</small>
-          <small class="profile-photo-status" data-photo-status></small>
-        </div>
+        <button
+          type="button"
+          class="profile-photo-remove"
+          data-people-action="remove-photo"
+          aria-label="Remove profile image"
+          title="Remove profile image"
+          ${hasPhoto ? '' : 'hidden'}
+        >
+          <img
+            src="https://api.iconify.design/lucide/x.svg?color=%23ffffff"
+            alt=""
+            aria-hidden="true"
+          >
+        </button>
       </div>
-    </div>`;
-  }
+
+      <div class="profile-image-controls">
+        <strong>Personnel photograph</strong>
+        <p>Upload a profile image. It will automatically appear throughout the People &amp; HR module.</p>
+
+        <label class="button button-outline profile-upload-button">
+          Upload or replace image
+          <input
+            type="file"
+            id="person-photo-input"
+            accept="image/jpeg,image/png,image/webp"
+            hidden
+          >
+        </label>
+
+        <small>Accepted formats: JPG, PNG and WebP. Maximum size: 5 MB.</small>
+        <small class="profile-photo-status" data-photo-status></small>
+      </div>
+    </div>
+  </div>`;
+}
 
   /* =========================================
      PERSON FORM
@@ -1106,20 +1113,35 @@
     if (photoPreviewURL) URL.revokeObjectURL(photoPreviewURL);
 
     photoPreviewURL = URL.createObjectURL(file);
+const preview = document.querySelector('[data-photo-preview]');
 
-    const preview = document.querySelector('[data-photo-preview]');
+if (preview) {
+  const p = person(document.getElementById('person-form')?.dataset.id);
+  const fallback = p ? initials(p) : 'NEW';
 
-    if (preview) {
-      const p = person(document.getElementById('person-form')?.dataset.id);
-      const fallback = p ? initials(p) : 'NEW';
+  const avatar = preview.querySelector('.people-avatar');
 
-      preview.innerHTML = `
-        <span class="people-avatar person-avatar-image avatar-large">
-          <img src="${photoPreviewURL}" alt="New profile image">
-          <span class="avatar-fallback">${esc(fallback)}</span>
-        </span>
-      `;
-    }
+  if (avatar) {
+    avatar.outerHTML = `
+      <span class="people-avatar person-avatar-image avatar-large">
+        <img
+          src="${esc(photoPreviewURL)}"
+          alt="New profile image"
+          onerror="this.remove();this.parentElement.classList.add('has-fallback')"
+        >
+        <span class="avatar-fallback">${esc(fallback)}</span>
+      </span>
+    `;
+  }
+
+  preview.classList.add('has-photo');
+
+  const removeButton = preview.querySelector('.profile-photo-remove');
+
+  if (removeButton) {
+    removeButton.hidden = false;
+  }
+}
 
     if (status) status.textContent = 'New image selected. Save changes to apply it.';
   });

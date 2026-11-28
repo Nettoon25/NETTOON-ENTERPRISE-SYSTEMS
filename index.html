@@ -107,19 +107,72 @@
       </div>
     </aside>
 
-    <main class="main-area">
-      <header class="topbar">
-        <div class="topbar-left">
-          <button class="icon-button mobile-menu" id="menu-toggle" aria-label="Open navigation">☰</button>
-          <div class="breadcrumb"><span>NETTOON</span><b>/</b><strong id="crumb-current">Overview</strong></div>
-        </div>
-        <div class="topbar-actions">
-          <label class="global-search"><span>⌕</span><input id="global-search" type="search" placeholder="Search NEMS..." aria-label="Search NEMS"></label>
-          <button class="icon-button" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">◐</button>
-          <button class="icon-button notification-button" id="notifications" aria-label="Notifications">♧<i></i></button>
-          <div class="top-avatar">NO</div>
-        </div>
-      </header>
+<main class="main-area">
+  <header class="topbar">
+
+    <div class="topbar-left">
+
+
+      <div class="breadcrumb">
+        <span>NETTOON</span>
+        <b>/</b>
+        <strong id="crumb-current">Overview</strong>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+
+      <label class="global-search">
+        <img
+          src="https://api.iconify.design/lucide/search.svg?color=%238b929e"
+          alt=""
+          aria-hidden="true"
+        >
+        <input
+          id="global-search"
+          type="search"
+          placeholder="Search NEMS..."
+          aria-label="Search NEMS"
+        >
+      </label>
+
+      <button
+        class="icon-button"
+        id="theme-toggle"
+        aria-label="Toggle theme"
+        title="Toggle theme"
+      >
+        <img
+          src="https://api.iconify.design/lucide/moon.svg?color=%238b929e"
+          alt=""
+          aria-hidden="true"
+        >
+      </button>
+
+      <button
+        class="icon-button notification-button"
+        id="notifications"
+        aria-label="Notifications"
+        title="Notifications"
+      >
+        <img
+          src="https://api.iconify.design/lucide/bell.svg?color=%238b929e"
+          alt=""
+          aria-hidden="true"
+        >
+        <i></i>
+      </button>
+
+      <div class="top-avatar" id="top-user-avatar">
+        <img
+          id="top-user-avatar-img"
+          src="logo.jpg"
+          alt="User profile"
+        >
+      </div>
+
+    </div>
+  </header>
 
       <div class="prototype-strip"><span class="prototype-dot"></span><strong>PROTOTYPE ENVIRONMENT</strong><span>Demonstration data only · Authentication is intentionally bypassed</span><button id="dismiss-strip" aria-label="Dismiss notice">×</button></div>
 

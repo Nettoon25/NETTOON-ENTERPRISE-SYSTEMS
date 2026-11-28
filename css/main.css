@@ -899,3 +899,1231 @@ body[data-theme="dark"] .doc-dept-card .doc-dept-copy strong {
     flex-direction: column;
   }
 }
+
+/* People & HR — personnel record modal header */
+.people-modal-head {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  padding-right: 100px;
+  min-height: 76px;
+}
+
+.people-modal-head .modal-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  height: 36px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid var(--border-color, #e5e7eb);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary, #8b929e);
+  font: inherit;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.people-modal-head .modal-close:hover {
+  background: var(--surface-hover, rgba(128, 128, 128, 0.1));
+  color: var(--text-primary, inherit);
+}
+
+/* Keep the bottom modal actions in their original position */
+.people-modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+/* Topbar Lucide image icons */
+.topbar .icon-button img,
+.topbar .global-search > img {
+  display: block;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  object-fit: contain;
+}
+
+.topbar .icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar .global-search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.topbar .global-search > img {
+  width: 17px;
+  height: 17px;
+  flex-basis: 17px;
+}
+
+.topbar .notification-button {
+  position: relative;
+}
+
+.topbar .notification-button i {
+  position: absolute;
+}
+.top-avatar {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.top-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+/* =========================================================
+   DOCUMENT REPOSITORY — DEPARTMENT HEADINGS
+   Yellow department names in dark mode only
+   ========================================================= */
+
+body.dark .doc-dept-card .doc-dept-copy strong {
+  color: #F2C46A !important;
+}
+
+/* DOCUMENT REPOSITORY — DARK MODE METRIC NUMBERS */
+body.dark .doc-metric strong,
+body.dark .doc-stat strong,
+body.dark .doc-overview-stat strong {
+  color: white !important;
+}
+
+body.dark .doc-dept-card .doc-dept-copy strong {
+  color: #F2C46A !important;
+}
+
+/* PEOPLE & HR — PROFILE IMAGE EDITOR */
+
+.profile-image-editor-content {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.profile-image-preview {
+  position: relative;
+  flex: 0 0 112px;
+  width: 112px;
+  height: 112px;
+  padding: 0 !important;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.profile-image-preview .people-avatar,
+.profile-image-preview .avatar-large {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 !important;
+  margin: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.profile-image-preview .people-avatar img,
+.profile-image-preview .avatar-large img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0 !important;
+  margin: 0;
+  object-fit: cover;
+  object-position: center;
+  border-radius: inherit;
+}
+
+.profile-image-preview .avatar-fallback {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+}
+
+.profile-photo-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 5;
+  display: flex;
+  width: 25px;
+  height: 25px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 20, 20, 0.78);
+  opacity: 0;
+  visibility: hidden;
+  cursor: pointer;
+  transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+.profile-photo-remove img {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.profile-image-preview:hover .profile-photo-remove,
+.profile-image-preview:focus-within .profile-photo-remove {
+  opacity: 1;
+  visibility: visible;
+}
+
+.profile-photo-remove:hover {
+  background: #dc4545;
+}
+
+.profile-image-controls {
+  min-width: 0;
+  flex: 1;
+}
+
+.profile-image-controls > small {
+  display: block;
+  margin-top: 8px;
+}
+
+@media (max-width: 520px) {
+  .profile-image-editor-content {
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .profile-image-preview {
+    flex-basis: 88px;
+    width: 88px;
+    height: 88px;
+  }
+}
+
+/* =========================================
+   PEOPLE & HR — PROFILE IMAGE CONTROLS
+========================================= */
+
+.profile-image-preview {
+  position: relative;
+  overflow: hidden;
+}
+
+.profile-image-preview.has-photo {
+  cursor: pointer;
+}
+
+.profile-photo-remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 5;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 27px;
+  height: 27px;
+  padding: 0;
+
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 20, 20, 0.82);
+
+  opacity: 0;
+  visibility: hidden;
+
+  cursor: pointer;
+  transition: opacity 0.18s ease, visibility 0.18s ease,
+              background 0.18s ease;
+}
+
+.profile-photo-remove[hidden] {
+  display: none !important;
+}
+
+.profile-image-preview.has-photo:hover .profile-photo-remove,
+.profile-image-preview.has-photo:focus-within .profile-photo-remove {
+  opacity: 1;
+  visibility: visible;
+}
+
+.profile-photo-remove:hover {
+  background: #dc4545;
+}
+
+.profile-photo-remove img {
+  display: block;
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+/* =========================================
+   GOVERNANCE — LINKED PEOPLE PROFILES
+========================================= */
+
+.gov-person-photo {
+  display: flex;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.gov-person-photo .people-avatar {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.gov-person-photo .people-avatar img,
+.gov-person-photo > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+}
+
+.gov-person-photo .avatar-fallback,
+.gov-person-initials {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.gov-person-photo-empty {
+  background: var(--surface-secondary, #eeeeee);
+}
+
+.gov-person-cell {
+  display: flex;
+  min-width: 150px;
+  align-items: center;
+  gap: 11px;
+}
+
+.gov-person-cell strong {
+  min-width: 0;
+}
+
+.gov-linked-person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  border: 1px solid var(--border-color, #e5e5e5);
+  border-radius: 10px;
+}
+
+.gov-linked-person > div:last-child {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gov-linked-person small {
+  color: var(--text-secondary, #777777);
+}
+
+.gov-form-grid label small {
+  display: block;
+  margin-top: 6px;
+  line-height: 1.5;
+  color: var(--text-secondary, #777777);
+}
+
+.gov-person-photo .people-avatar img {
+  position: static;
+}
+
+@media (max-width: 640px) {
+  .gov-person-photo {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+  }
+
+  .gov-person-cell {
+    gap: 8px;
+  }
+}
+
+/* =========================================
+   GOVERNANCE MODAL — HEADER / CLOSE BUTTON
+========================================= */
+
+.gov-modal > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  position: relative;
+  padding-right: 0;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.gov-modal > header > div {
+  flex: 1;
+  min-width: 0;
+  background: transparent !important;
+}
+
+.gov-modal > header .section-kicker,
+.gov-modal > header h2 {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.gov-modal > header h2 {
+  margin: 8px 0 0;
+  padding-right: 12px;
+}
+
+.gov-modal > header .modal-close {
+  display: flex;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border-color, #e5e5e5);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary, #777);
+  cursor: pointer;
+  position: relative;
+  line-height: 1;
+}
+
+.gov-modal > header .modal-close img {
+  display: block;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+.gov-modal > header .modal-close:hover {
+  background: var(--surface-secondary, #f3f4f6);
+  color: var(--text-primary, #20232a);
+}
+
+.gov-modal > header .modal-close:focus-visible {
+  outline: 2px solid var(--accent-color, #d92d20);
+  outline-offset: 3px;
+}
+
+/* Keep modal header transparent in dark mode. */
+
+[data-theme="dark"] .gov-modal > header,
+[data-theme="dark"] .gov-modal > header > div,
+[data-theme="dark"] .gov-modal > header .section-kicker,
+[data-theme="dark"] .gov-modal > header h2,
+.dark .gov-modal > header,
+.dark .gov-modal > header > div,
+.dark .gov-modal > header .section-kicker,
+.dark .gov-modal > header h2 {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+/* =========================================================
+   GOVERNANCE — BOARD STRUCTURE
+   ========================================================= */
+
+.gov-board-hierarchy {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 18px;
+  background: transparent !important;
+}
+
+.gov-board-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: transparent !important;
+}
+
+.gov-board-heading h2,
+.gov-board-heading h3 {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.gov-board-heading p {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Executive office cards */
+
+.gov-hierarchy-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+.gov-hierarchy-item {
+  min-width: 0;
+  min-height: 190px;
+  display: flex;
+  flex-direction: column;
+  padding: 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: transparent !important;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.gov-hierarchy-item:hover {
+  border-color: var(--accent-color);
+  transform: translateY(-2px);
+}
+
+.gov-hierarchy-item > * {
+  background: transparent !important;
+}
+
+.gov-hierarchy-item h3 {
+  margin: 15px 0 5px;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.gov-hierarchy-item p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.gov-office-code {
+  color: var(--accent-color);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.gov-office-status {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  margin-top: 9px;
+  padding: 5px 9px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.gov-hierarchy-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 18px;
+  min-width: 0;
+}
+
+.gov-hierarchy-person img {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.gov-hierarchy-person > div {
+  min-width: 0;
+}
+
+.gov-hierarchy-person strong {
+  display: block;
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gov-hierarchy-person span {
+  display: block;
+  margin-top: 3px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.gov-hierarchy-vacant {
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+.gov-hierarchy-vacant strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.gov-hierarchy-vacant p {
+  margin-top: 5px;
+}
+
+/* Executive and non-executive composition */
+
+.gov-hierarchy-bottom {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+}
+
+.gov-composition-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: transparent !important;
+}
+
+.gov-composition-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 58px;
+  flex: 0 0 58px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  color: var(--text-primary);
+  font-size: 24px;
+  font-weight: 800;
+  background: transparent !important;
+}
+
+.gov-composition-card h3 {
+  margin: 0 0 6px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.gov-composition-card p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.gov-disclaimer {
+  padding: 13px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+  background: transparent !important;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1100px) {
+  .gov-hierarchy-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .gov-hierarchy-grid,
+  .gov-hierarchy-bottom {
+    grid-template-columns: 1fr;
+  }
+
+  .gov-hierarchy-item {
+    min-height: 165px;
+  }
+
+  .gov-composition-card {
+    padding: 16px;
+  }
+
+  .gov-board-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Four executive offices */
+
+.gov-executive-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gov-executive-card {
+  min-width: 0;
+  min-height: 170px;
+  padding: 19px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: transparent;
+}
+
+.gov-executive-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gov-office-code {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--text-secondary);
+}
+
+.gov-executive-card h3 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+.gov-executive-holder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  margin-bottom: 9px;
+}
+
+.gov-executive-holder > div:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+
+.gov-executive-holder strong {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gov-executive-holder small {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.gov-office-status {
+  margin: 8px 0 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.gov-office-vacant {
+  padding: 10px 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Composition summary */
+
+.gov-board-composition {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gov-composition-card {
+  min-width: 0;
+  padding: 21px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 17px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: transparent;
+}
+
+.gov-composition-count {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  color: var(--text-primary);
+  font-size: 23px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.gov-composition-card h3 {
+  margin: 0 0 6px;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .4px;
+}
+
+.gov-composition-card p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* Governance notes and classification warnings */
+
+.gov-board-note {
+  padding: 14px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.gov-form-warning {
+  display: block;
+  padding: 11px 13px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.gov-form-warning small {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+/* =========================================
+   GOVERNANCE — RESPONSIVE
+========================================= */
+
+@media (max-width: 1000px) {
+  .gov-executive-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .gov-board-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .gov-executive-grid,
+  .gov-board-composition {
+    grid-template-columns: 1fr;
+  }
+
+  .gov-composition-card {
+    padding: 17px;
+  }
+
+  .gov-modal > header {
+    gap: 12px;
+  }
+
+  .gov-modal > header .modal-close {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+}
+
+
+/* =========================================================
+   GOVERNANCE — BOARD MEMBERS DIRECTORY
+   ========================================================= */
+
+.gov-board-directory {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  margin: 24px 0;
+  background: transparent !important;
+}
+
+.gov-board-directory-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: transparent !important;
+}
+
+.gov-board-directory-heading h2 {
+  margin: 5px 0 6px;
+  color: var(--text-primary);
+  font-size: 21px;
+  font-weight: 750;
+}
+
+.gov-board-directory-heading p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.gov-board-directory-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gov-board-directory-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 15px 17px;
+  min-width: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+  background: transparent !important;
+}
+
+.gov-board-directory-summary span {
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .07em;
+}
+
+.gov-board-directory-summary strong {
+  color: var(--text-primary);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.gov-board-directory-warning {
+  padding: 13px 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+  background: transparent !important;
+}
+
+.gov-board-member-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.gov-board-member-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid var(--border-color);
+  border-radius: 13px;
+  background: transparent !important;
+  transition: border-color .2s ease, transform .2s ease;
+}
+
+.gov-board-member-card:hover {
+  border-color: var(--accent-color);
+  transform: translateY(-2px);
+}
+
+.gov-board-member-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.gov-board-member-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.gov-board-member-identity .gov-person-photo {
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.gov-board-member-identity .gov-person-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.gov-board-member-name {
+  min-width: 0;
+}
+
+.gov-board-member-name h3 {
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.gov-board-member-name span {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.gov-board-member-position {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  margin-top: 19px;
+  padding: 13px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: transparent !important;
+}
+
+.gov-board-member-label {
+  color: var(--text-secondary);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+
+.gov-board-member-position strong {
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.gov-board-classification {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.gov-board-member-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  padding: 17px 0;
+}
+
+.gov-board-member-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.gov-board-member-detail span {
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.gov-board-member-detail strong {
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.gov-board-member-equity {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: auto;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-color);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.gov-board-member-equity > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.gov-board-member-equity span {
+  color: var(--text-secondary);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .06em;
+}
+
+.gov-board-member-equity strong {
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.gov-board-member-footnote {
+  margin: 11px 0 0;
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.gov-board-member-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.gov-board-directory-empty {
+  grid-column: 1 / -1;
+  padding: 35px 20px;
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+  text-align: center;
+  background: transparent !important;
+}
+
+.gov-board-directory-empty h3 {
+  margin: 0 0 8px;
+  color: var(--text-primary);
+  font-size: 15px;
+}
+
+.gov-board-directory-empty p {
+  max-width: 540px;
+  margin: 0 auto 17px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.gov-board-directory-note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .gov-board-member-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .gov-board-directory-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .gov-board-directory-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gov-board-member-card {
+    padding: 15px;
+  }
+
+  .gov-board-member-top {
+    flex-wrap: wrap;
+  }
+
+  .gov-board-member-details {
+    gap: 12px;
+  }
+}
