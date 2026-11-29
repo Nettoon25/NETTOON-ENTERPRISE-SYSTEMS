@@ -2127,3 +2127,373 @@ body.dark .doc-dept-card .doc-dept-copy strong {
     gap: 12px;
   }
 }
+
+
+/* =========================================================
+   NEMS ACTIVITY FEED & NOTIFICATIONS
+   ========================================================= */
+
+.nems-activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-color);
+  min-width: 0;
+}
+
+.nems-activity-item:last-child {
+  border-bottom: 0;
+}
+
+.nems-activity-avatar,
+.nems-activity-target-avatar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--surface-secondary, transparent);
+  border: 1px solid var(--border-color);
+}
+
+.nems-activity-avatar img,
+.nems-activity-target-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.nems-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.nems-activity-avatar.has-photo .nems-avatar-fallback,
+.nems-activity-target-avatar.has-photo .nems-avatar-fallback {
+  display: none;
+}
+
+.nems-activity-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.nems-activity-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nems-activity-title-row strong {
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.nems-activity-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.nems-activity-detail {
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.nems-activity-time {
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: 10px;
+}
+
+.nems-activity-unread-dot {
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-color);
+}
+
+.nems-activity-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.nems-activity-empty strong {
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+.nems-activity-empty span {
+  font-size: 12px;
+}
+
+/* Dashboard feed */
+
+[data-nems-activity-feed],
+#company-activity-feed {
+  width: 100%;
+  min-width: 0;
+}
+
+[data-nems-activity-feed] .nems-activity-item,
+#company-activity-feed .nems-activity-item {
+  padding: 13px 0;
+}
+
+[data-nems-activity-feed] .nems-activity-avatar,
+#company-activity-feed .nems-activity-avatar {
+  width: 36px;
+  height: 36px;
+}
+
+/* Notification bell count */
+
+.notification-button {
+  position: relative;
+}
+
+.nems-notification-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border: 2px solid var(--background-color, var(--card-background));
+  border-radius: 20px;
+  background: var(--accent-color);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.nems-notification-count[hidden] {
+  display: none;
+}
+
+/* Notification dropdown */
+
+.nems-notification-panel {
+  position: fixed;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  max-height: min(620px, calc(100vh - 90px));
+  overflow: hidden;
+  color: var(--text-primary);
+  background: var(--card-background, var(--background-color));
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.16);
+}
+
+.nems-notification-panel[hidden] {
+  display: none;
+}
+
+.nems-notification-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.nems-notification-header > div:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nems-notification-header strong {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.nems-notification-header span {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.nems-notification-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nems-notification-header-actions button {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.nems-notification-header-actions button:hover {
+  color: var(--accent-color);
+}
+
+.nems-notification-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border-radius: 6px;
+}
+
+.nems-notification-close img {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+
+.nems-notification-filters {
+  display: flex;
+  gap: 7px;
+  padding: 11px 14px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border-color);
+  scrollbar-width: thin;
+}
+
+.nems-notification-filters button {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.nems-notification-filters button.active {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+}
+
+.nems-notification-list {
+  flex: 1;
+  min-height: 0;
+  padding: 0 15px;
+  overflow-y: auto;
+}
+
+.nems-notification-list .nems-activity-item {
+  gap: 10px;
+  padding: 13px 0;
+}
+
+.nems-notification-list .nems-activity-avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.nems-notification-list .nems-activity-target-avatar {
+  width: 28px;
+  height: 28px;
+}
+
+.nems-notification-list .nems-activity-title-row strong {
+  font-size: 12px;
+}
+
+.nems-notification-list .nems-activity-meta {
+  font-size: 10px;
+}
+
+.nems-notification-list .nems-activity-detail {
+  font-size: 11px;
+}
+
+.nems-notification-list .nems-activity-time {
+  font-size: 10px;
+}
+
+.nems-activity-item.is-unread {
+  background: var(--activity-unread-background, transparent);
+}
+
+.nems-notification-view-all {
+  width: 100%;
+  padding: 13px;
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  background: transparent;
+  color: var(--accent-color);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nems-notification-view-all:hover {
+  background: var(--hover-background, transparent);
+}
+
+/* Mobile */
+
+@media (max-width: 600px) {
+  .nems-notification-panel {
+    position: fixed;
+    top: 70px !important;
+    left: 12px !important;
+    right: 12px;
+    width: auto !important;
+    max-height: calc(100vh - 90px);
+  }
+
+  .nems-activity-item {
+    gap: 9px;
+  }
+
+  .nems-activity-avatar {
+    width: 34px;
+    height: 34px;
+  }
+
+  .nems-activity-title-row strong {
+    font-size: 12px;
+  }
+}
