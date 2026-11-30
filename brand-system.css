@@ -1,0 +1,1223 @@
+/* ================================================================
+   NETTOON BRAND SYSTEM — NEMS
+   Derived from the final NETTOON company website brand overrides.
+   Keeps the enterprise information architecture and density intact.
+   ================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+:root {
+  color-scheme: light;
+  --brand-red: #e3262e;
+  --brand-yellow: #ffd629;
+  --ink: #090909;
+  --ink-soft: #171717;
+  --paper: #f7f5f2;
+  --paper-deep: #ece8e2;
+  --white: #fffdf9;
+  --muted: #77736f;
+  --muted-dark: #484542;
+
+  /* Existing NEMS tokens retained as aliases for all modules. */
+  --bg: var(--paper);
+  --surface: var(--white);
+  --surface-2: var(--paper-deep);
+  --text: var(--ink);
+  --red: var(--brand-red);
+  --red-soft: #fce9e7;
+  --gold: #c99b17;
+  --line: rgba(9, 9, 9, .12);
+  --line-light: rgba(9, 9, 9, .12);
+  --line-dark: rgba(9, 9, 9, .12);
+  --sidebar: var(--paper);
+  --sidebar-muted: #77736f;
+  --shadow: 0 8px 24px rgba(9, 9, 9, .045);
+
+  --font-body: 'Poppins', Arial, sans-serif;
+  --font-display: 'Poppins', Arial, sans-serif;
+  --accent-color: var(--brand-red);
+  --accent-color-hover: #c91820;
+  --surface-hover: #f0ece7;
+  --text-primary: var(--ink);
+  --text-secondary: var(--muted);
+  --border-color: var(--line);
+  --border: var(--line);
+  --background-color: var(--bg);
+  --card-background: var(--surface);
+  --hover-background: var(--surface-hover);
+}
+
+html,
+body,
+body * {
+  font-family: 'Poppins', Arial, sans-serif !important;
+}
+
+html {
+  color-scheme: light;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: 'Poppins', Arial, sans-serif !important;
+}
+
+/* Main workspace surfaces */
+.app-shell,
+.main-area,
+.page-content,
+#page-content {
+  background: var(--bg);
+  color: var(--text);
+}
+
+.topbar {
+  background: rgba(247, 245, 242, .96);
+  border-color: var(--line);
+  color: var(--text);
+  backdrop-filter: blur(14px);
+}
+
+.breadcrumb,
+.breadcrumb b,
+.page-heading .eyebrow,
+.section-kicker,
+.module-caption,
+.page-footer {
+  color: var(--muted);
+}
+
+.breadcrumb strong,
+.page-footer b {
+  color: var(--text);
+}
+
+h1,
+h2,
+h3,
+h4,
+.page-heading h1,
+.page-heading h2,
+.panel-heading h2 {
+  color: var(--text);
+  font-family: 'Poppins', Arial, sans-serif !important;
+  letter-spacing: -.035em;
+}
+
+h1 em,
+h2 em,
+h3 em {
+  color: var(--brand-red);
+}
+
+/* Light navigation: warm paper surface with black text and red selection. */
+.sidebar {
+  background: var(--paper);
+  color: var(--ink);
+  border-right: 1px solid var(--line);
+  box-shadow: 4px 0 18px rgba(9, 9, 9, .025);
+  padding-top: 14px;
+}
+
+.brand {
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin: 0;
+  padding: 5px 12px 26px;
+  color: var(--ink);
+  background: transparent;
+  text-align: center;
+}
+
+.brand:hover,
+.brand:focus,
+.brand:active {
+  background: transparent;
+  box-shadow: none;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 3px;
+  text-align: center;
+}
+
+.brand-copy strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -.075em;
+}
+
+.brand-copy .net {
+  color: var(--brand-red) !important;
+}
+
+.brand-copy .toon {
+  color: var(--ink) !important;
+}
+
+.brand-copy small {
+  display: block;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.55px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.brand-mark {
+  background: var(--brand-red);
+  color: #fff;
+  border-radius: 10px 3px 10px 3px;
+  box-shadow: 0 5px 14px rgba(227, 38, 46, .18);
+}
+
+.workspace-label,
+.nav-group-label {
+  color: #77736f;
+}
+
+.nav-item {
+  color: #4b4845;
+  border-radius: 8px;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+
+.nav-item .nav-icon {
+  color: #77736f;
+}
+
+.nav-item:hover {
+  background: rgba(9, 9, 9, .045);
+  color: var(--ink);
+  transform: translateX(1px);
+}
+
+.nav-item.active {
+  background: rgba(227, 38, 46, .09);
+  color: var(--brand-red);
+  box-shadow: inset 3px 0 var(--brand-red);
+}
+
+.nav-item.active .nav-icon {
+  color: var(--brand-red);
+}
+
+.nav-count {
+  color: #5f5a55;
+  background: rgba(9, 9, 9, .06);
+}
+
+.nav-count.warm {
+  color: #755900;
+  background: rgba(255, 214, 41, .25);
+}
+
+.help-card {
+  border-color: rgba(9, 9, 9, .12);
+  background: rgba(255, 255, 255, .55);
+}
+
+.help-card strong,
+.sidebar-user .user-meta strong {
+  color: var(--ink);
+}
+
+.help-card p,
+.sidebar-user .user-meta small {
+  color: var(--muted);
+}
+
+.help-icon {
+  color: var(--brand-red);
+}
+
+.sidebar-user {
+  border-color: var(--line);
+}
+
+/* Buttons, tabs, fields and focus states */
+.button-primary,
+.button-primary:visited {
+  background: var(--brand-red);
+  border-color: var(--brand-red);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(227, 38, 46, .12);
+}
+
+.button-primary:hover {
+  background: #c91820;
+  border-color: #c91820;
+  color: #fff;
+}
+
+.button-quiet,
+.button-outline,
+.icon-button,
+.global-search,
+.people-search,
+.people-toolbar select {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.text-action,
+.text-link,
+.gov-row-action:hover,
+.people-tab.selected {
+  color: var(--brand-red);
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-red);
+  outline-offset: 3px;
+}
+
+input,
+select,
+textarea {
+  accent-color: var(--brand-red);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--brand-red);
+}
+
+/* Shared cards and module surfaces */
+.metric-card,
+.panel,
+.module-card,
+.people-metric,
+.gov-metric,
+.ck-metric,
+.ad-panel,
+.ad-metric,
+.ad-card {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+
+.module-card:hover {
+  border-color: rgba(227, 38, 46, .38);
+}
+
+.eyebrow-line {
+  background: var(--brand-red);
+}
+
+.prototype-strip {
+  background: #fff8df;
+  border-color: rgba(201, 155, 23, .2);
+  color: #755900;
+}
+
+.prototype-dot {
+  background: var(--brand-red);
+}
+
+.page-footer {
+  border-color: var(--line);
+}
+
+.page-footer i {
+  color: var(--brand-red);
+}
+
+/* Dark theme: black canvas, red controls and yellow highlights. */
+html[data-theme="dark"],
+body.dark {
+  color-scheme: dark;
+  --bg: #090909;
+  --surface: #151514;
+  --surface-2: #1c1b19;
+  --text: #f9f7ef;
+  --muted: #b8b3a8;
+  --line: rgba(255, 255, 255, .15);
+  --line-light: rgba(255, 255, 255, .15);
+  --line-dark: rgba(255, 255, 255, .15);
+  --sidebar: #090909;
+  --sidebar-muted: #b8b3a8;
+  --red: var(--brand-red);
+  --red-soft: rgba(227, 38, 46, .14);
+  --gold: var(--brand-yellow);
+  --shadow: 0 10px 28px rgba(0, 0, 0, .2);
+  --accent-color: var(--brand-yellow);
+  --accent-color-hover: #ffe36a;
+  --surface-hover: #242321;
+  --text-primary: #f9f7ef;
+  --text-secondary: #b8b3a8;
+  --border-color: var(--line);
+  --border: var(--line);
+  --background-color: var(--bg);
+  --card-background: var(--surface);
+  --hover-background: var(--surface-hover);
+  background: var(--bg);
+  color: var(--text);
+}
+
+html[data-theme="dark"] {
+  background: #090909;
+}
+
+body.dark,
+body.dark .app-shell,
+body.dark .main-area,
+body.dark .page-content,
+body.dark #page-content {
+  background: #090909;
+  color: #f9f7ef;
+}
+
+body.dark .topbar {
+  background: rgba(9, 9, 9, .96);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+body.dark .sidebar {
+  background: #090909;
+  color: #f9f7ef;
+  border-right-color: rgba(255, 255, 255, .12);
+  box-shadow: 5px 0 22px rgba(0, 0, 0, .18);
+}
+
+body.dark .brand,
+body.dark .brand-copy strong,
+body.dark .sidebar-user .user-meta strong {
+  color: #f9f7ef;
+}
+
+body.dark .brand-copy .net {
+  color: var(--brand-red) !important;
+}
+
+body.dark .brand-copy .toon {
+  color: var(--brand-yellow) !important;
+}
+
+body.dark .brand-copy small,
+body.dark .workspace-label,
+body.dark .nav-group-label {
+  color: #aaa59b;
+}
+
+body.dark .nav-item {
+  color: #d0cabe;
+}
+
+body.dark .nav-item .nav-icon {
+  color: #aaa59b;
+}
+
+body.dark .nav-item:hover {
+  background: rgba(255, 255, 255, .07);
+  color: #fff;
+}
+
+body.dark .nav-item.active {
+  background: rgba(227, 38, 46, .16);
+  color: #fff;
+  box-shadow: inset 3px 0 var(--brand-red);
+}
+
+body.dark .nav-item.active .nav-icon,
+body.dark .help-icon {
+  color: var(--brand-yellow);
+}
+
+body.dark .nav-count {
+  color: #d0cabe;
+  background: rgba(255, 255, 255, .09);
+}
+
+body.dark .nav-count.warm {
+  color: var(--brand-yellow);
+  background: rgba(255, 214, 41, .12);
+}
+
+body.dark .help-card {
+  border-color: rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .045);
+}
+
+body.dark .help-card strong,
+body.dark .sidebar-user .user-meta strong {
+  color: #f9f7ef;
+}
+
+body.dark .help-card p,
+body.dark .sidebar-user .user-meta small {
+  color: #aaa59b;
+}
+
+body.dark .sidebar-user {
+  border-color: rgba(255, 255, 255, .14);
+}
+
+body.dark h1,
+body.dark h2,
+body.dark h3,
+body.dark h4,
+body.dark .page-heading h1,
+body.dark .page-heading h2,
+body.dark .panel-heading h2 {
+  color: #f9f7ef;
+}
+
+body.dark h1 em,
+body.dark h2 em,
+body.dark h3 em {
+  color: var(--brand-yellow);
+}
+
+body.dark .eyebrow-line {
+  background: var(--brand-yellow);
+}
+
+body.dark .button-primary {
+  background: var(--brand-red);
+  border-color: var(--brand-red);
+  color: #fff;
+}
+
+body.dark .button-primary:hover {
+  background: #c91820;
+  border-color: #c91820;
+}
+
+body.dark .button-quiet,
+body.dark .button-outline,
+body.dark .icon-button,
+body.dark .global-search,
+body.dark .people-search,
+body.dark .people-toolbar select {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+body.dark .text-action,
+body.dark .text-link,
+body.dark .people-tab.selected {
+  color: var(--brand-yellow);
+}
+
+body.dark .prototype-strip {
+  background: #211d10;
+  border-color: rgba(255, 214, 41, .18);
+  color: #e8cf75;
+}
+
+body.dark .prototype-dot {
+  background: var(--brand-yellow);
+}
+
+body.dark .page-footer {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+body.dark .page-footer b,
+body.dark .page-footer i {
+  color: var(--brand-yellow);
+}
+
+body.dark .metric-card,
+body.dark .panel,
+body.dark .module-card,
+body.dark .people-metric,
+body.dark .gov-metric,
+body.dark .ck-metric,
+body.dark .ad-panel,
+body.dark .ad-metric,
+body.dark .ad-card {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+
+body.dark .module-card:hover {
+  border-color: rgba(255, 214, 41, .4);
+}
+
+body.dark .count-pill {
+  background: rgba(255, 214, 41, .12);
+  color: var(--brand-yellow);
+}
+
+body.dark :focus-visible {
+  outline-color: var(--brand-yellow);
+}
+
+/* Responsive logo sizing and navigation spacing */
+@media (max-width: 680px) {
+  .sidebar {
+    padding-top: 14px;
+  }
+
+  .brand {
+    padding-bottom: 22px;
+  }
+}
+
+/* Higher-specificity sidebar rules replace legacy theme declarations. */
+.sidebar .brand {
+  color: var(--ink);
+}
+
+.sidebar .brand-copy strong {
+  color: var(--ink);
+}
+
+.sidebar .brand-copy small {
+  color: var(--muted);
+}
+
+.sidebar .nav-item {
+  color: #4b4845;
+}
+
+.sidebar .nav-item .nav-icon {
+  color: #77736f;
+}
+
+.sidebar .nav-item:hover {
+  background: rgba(9, 9, 9, .045);
+  color: var(--ink);
+}
+
+.sidebar .nav-item.active {
+  background: rgba(227, 38, 46, .09);
+  color: var(--brand-red);
+  box-shadow: inset 3px 0 var(--brand-red);
+}
+
+.sidebar .nav-item.active .nav-icon {
+  color: var(--brand-red);
+}
+
+.sidebar .help-card {
+  background: rgba(255, 255, 255, .55);
+  border-color: rgba(9, 9, 9, .12);
+}
+
+.sidebar .help-card p,
+.sidebar .sidebar-user small {
+  color: var(--muted);
+}
+
+body.dark .sidebar .brand,
+body.dark .sidebar .brand-copy strong,
+body.dark .sidebar .user-meta strong {
+  color: #f9f7ef;
+}
+
+body.dark .sidebar .brand-copy small,
+body.dark .sidebar .workspace-label,
+body.dark .sidebar .nav-group-label {
+  color: #aaa59b;
+}
+
+body.dark .sidebar .nav-item {
+  color: #d0cabe;
+}
+
+body.dark .sidebar .nav-item .nav-icon {
+  color: #aaa59b;
+}
+
+body.dark .sidebar .nav-item:hover {
+  background: rgba(255, 255, 255, .07);
+  color: #fff;
+}
+
+body.dark .sidebar .nav-item.active {
+  background: rgba(227, 38, 46, .16);
+  color: #fff;
+  box-shadow: inset 3px 0 var(--brand-red);
+}
+
+body.dark .sidebar .nav-item.active .nav-icon,
+body.dark .sidebar .help-icon {
+  color: var(--brand-yellow);
+}
+
+body.dark .sidebar .help-card {
+  background: rgba(255, 255, 255, .045);
+  border-color: rgba(255, 255, 255, .14);
+}
+
+body.dark .sidebar .help-card p,
+body.dark .sidebar .sidebar-user small {
+  color: #aaa59b;
+}
+
+/* ================================================================
+   NETTOON FOOTER-COLOUR CONTAINERS
+   Content panels use the company's footer surface while retaining
+   readable text, controls and borders in both themes.
+   ================================================================ */
+:root {
+  --section-container-bg: #090909;
+  --section-container-text: #f9f7ef;
+  --section-container-muted: #b8b3a8;
+  --section-container-border: rgba(255, 255, 255, .16);
+}
+
+html[data-theme="dark"],
+body.dark {
+  --section-container-bg: #111110;
+  --section-container-text: #f9f7ef;
+  --section-container-muted: #b8b3a8;
+  --section-container-border: rgba(255, 255, 255, .15);
+}
+
+#page-content .metric-card,
+#page-content .panel,
+#page-content .module-card,
+#page-content .people-directory-panel,
+#page-content .ck-panel,
+#page-content .po-panel,
+#page-content .sa-panel,
+#page-content .wf-panel,
+#page-content .doc-side-panel,
+#page-content .gov-composition-card,
+#page-content .gov-executive-card,
+#page-content .gov-board-member-card,
+#page-content .department-card,
+#page-content .wf-item-card,
+#page-content .po-record-card,
+#page-content .po-review-card,
+#page-content .ck-record-card,
+#page-content .ad-panel,
+#page-content .ad-card,
+#page-content .ad-metric,
+#page-content .nems-notification-panel {
+  background: var(--section-container-bg) !important;
+  color: var(--section-container-text) !important;
+  border-color: var(--section-container-border) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .10);
+}
+
+#page-content .metric-card :is(h1,h2,h3,h4,strong,b,label),
+#page-content .panel :is(h1,h2,h3,h4,strong,b,label),
+#page-content .module-card :is(h1,h2,h3,h4,strong,b,label),
+#page-content .people-directory-panel :is(h1,h2,h3,h4,strong,b,label),
+#page-content .ck-panel :is(h1,h2,h3,h4,strong,b,label),
+#page-content .po-panel :is(h1,h2,h3,h4,strong,b,label),
+#page-content .sa-panel :is(h1,h2,h3,h4,strong,b,label),
+#page-content .wf-panel :is(h1,h2,h3,h4,strong,b,label),
+#page-content .doc-side-panel :is(h1,h2,h3,h4,strong,b,label),
+#page-content .gov-composition-card :is(h1,h2,h3,h4,strong,b,label),
+#page-content .gov-executive-card :is(h1,h2,h3,h4,strong,b,label),
+#page-content .gov-board-member-card :is(h1,h2,h3,h4,strong,b,label),
+#page-content .department-card :is(h1,h2,h3,h4,strong,b,label),
+#page-content .wf-item-card :is(h1,h2,h3,h4,strong,b,label),
+#page-content .po-record-card :is(h1,h2,h3,h4,strong,b,label),
+#page-content .po-review-card :is(h1,h2,h3,h4,strong,b,label),
+#page-content .ck-record-card :is(h1,h2,h3,h4,strong,b,label),
+#page-content .ad-panel :is(h1,h2,h3,h4,strong,b,label),
+#page-content .ad-card :is(h1,h2,h3,h4,strong,b,label),
+#page-content .ad-metric :is(h1,h2,h3,h4,strong,b,label),
+#page-content .nems-notification-panel :is(h1,h2,h3,h4,strong,b,label) {
+  color: var(--section-container-text);
+}
+
+#page-content .metric-card :is(p,small,time,.muted,.metric-foot,.panel-subtitle),
+#page-content .panel :is(p,small,time,.muted,.metric-foot,.panel-subtitle),
+#page-content .module-card :is(p,small,time,.muted),
+#page-content .people-directory-panel :is(p,small,time,.muted),
+#page-content .ck-panel :is(p,small,time,.muted),
+#page-content .po-panel :is(p,small,time,.muted),
+#page-content .sa-panel :is(p,small,time,.muted),
+#page-content .wf-panel :is(p,small,time,.muted),
+#page-content .doc-side-panel :is(p,small,time,.muted),
+#page-content .gov-composition-card :is(p,small,time,.muted),
+#page-content .gov-executive-card :is(p,small,time,.muted),
+#page-content .gov-board-member-card :is(p,small,time,.muted),
+#page-content .department-card :is(p,small,time,.muted),
+#page-content .wf-item-card :is(p,small,time,.muted),
+#page-content .po-record-card :is(p,small,time,.muted),
+#page-content .po-review-card :is(p,small,time,.muted),
+#page-content .ck-record-card :is(p,small,time,.muted),
+#page-content .ad-panel :is(p,small,time,.muted),
+#page-content .ad-card :is(p,small,time,.muted),
+#page-content .ad-metric :is(p,small,time,.muted),
+#page-content .nems-notification-panel :is(p,small,time,.muted) {
+  color: var(--section-container-muted);
+}
+
+#page-content :is(.metric-card,.panel,.module-card,.people-directory-panel,.ck-panel,.po-panel,.sa-panel,.wf-panel,.doc-side-panel,.gov-composition-card,.gov-executive-card,.gov-board-member-card,.department-card,.wf-item-card,.po-record-card,.po-review-card,.ck-record-card,.ad-panel,.ad-card,.ad-metric,.nems-notification-panel) :is(input,select,textarea) {
+  background: #171717;
+  color: #f9f7ef;
+  border-color: rgba(255, 255, 255, .2);
+}
+
+
+
+/* =========================================================
+   NETTOON — UNIFIED DARK MODE CONTAINER SYSTEM
+   Official company website footer colour: #111110
+
+   Dark mode only.
+   Light mode retains the original module styling.
+   ========================================================= */
+
+/* Dark-mode container tokens */
+html[data-theme="dark"],
+body.dark {
+    --ink: #f9f7ef;
+    --section-container-bg: #111110;
+    --section-container-text: #f9f7ef;
+    --section-container-muted: #b8b3a8;
+    --section-container-border: rgba(255, 255, 255, 0.15);
+}
+
+/* ---------------------------------------------------------
+   ALL MODULE METRIC CARDS AND MAJOR CONTAINERS
+   --------------------------------------------------------- */
+
+html[data-theme="dark"] #page-content :is(
+    .metric-card,
+    .panel,
+    .module-card,
+
+    /* People & HR */
+    .people-metric,
+    .people-directory-panel,
+
+    /* Governance */
+    .gov-metric,
+    .gov-register,
+    .gov-composition-card,
+    .gov-executive-card,
+    .gov-board-member-card,
+
+    /* Document repository */
+    .doc-metric,
+    .doc-side-panel,
+    .doc-dept-card,
+
+    /* Forms & workflows */
+    .wf-metric,
+    .wf-panel,
+    .wf-item-card,
+
+    /* Performance & operations */
+    .po-metric,
+    .po-panel,
+    .po-record-card,
+    .po-review-card,
+    .po-empty,
+
+    /* Company knowledge */
+    .ck-metric,
+    .ck-panel,
+    .ck-record-card,
+
+    /* System administration */
+    .ad-metric,
+    .ad-panel,
+    .ad-card,
+
+    /* Shared organizational containers */
+    .department-card,
+    .nems-notification-panel
+),
+body.dark #page-content :is(
+    .metric-card,
+    .panel,
+    .module-card,
+    .people-metric,
+    .people-directory-panel,
+    .gov-metric,
+    .gov-register,
+    .gov-composition-card,
+    .gov-executive-card,
+    .gov-board-member-card,
+    .doc-metric,
+    .doc-side-panel,
+    .doc-dept-card,
+    .wf-metric,
+    .wf-panel,
+    .wf-item-card,
+    .po-metric,
+    .po-panel,
+    .po-record-card,
+    .po-review-card,
+    .po-empty,
+    .ck-metric,
+    .ck-panel,
+    .ck-record-card,
+    .ad-metric,
+    .ad-panel,
+    .ad-card,
+    .department-card,
+    .nems-notification-panel
+) {
+    background-color: var(--section-container-bg) !important;
+    color: var(--section-container-text) !important;
+    border-color: var(--section-container-border) !important;
+}
+
+/* ---------------------------------------------------------
+   MODAL AND RECORD DETAIL CONTAINERS
+   --------------------------------------------------------- */
+
+html[data-theme="dark"] :is(
+    .people-modal,
+    .gov-modal,
+    .doc-modal,
+    .wf-modal,
+    .po-modal,
+    #ck-modal-host .ck-modal
+),
+body.dark :is(
+    .people-modal,
+    .gov-modal,
+    .doc-modal,
+    .wf-modal,
+    .po-modal,
+    #ck-modal-host .ck-modal
+) {
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* ---------------------------------------------------------
+   FORM CONTROLS — DARK MODE ONLY
+   --------------------------------------------------------- */
+
+html[data-theme="dark"] #page-content :is(
+    .metric-card,
+    .panel,
+    .module-card,
+    .people-directory-panel,
+    .gov-register,
+    .doc-side-panel,
+    .wf-panel,
+    .po-panel,
+    .ck-panel,
+    .ad-panel
+) :is(input, select, textarea),
+body.dark #page-content :is(
+    .metric-card,
+    .panel,
+    .module-card,
+    .people-directory-panel,
+    .gov-register,
+    .doc-side-panel,
+    .wf-panel,
+    .po-panel,
+    .ck-panel,
+    .ad-panel
+) :is(input, select, textarea) {
+    background-color: #090909 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Modal form controls */
+html[data-theme="dark"] :is(
+    .people-modal,
+    .gov-modal,
+    .doc-modal,
+    .wf-modal,
+    .po-modal,
+    #ck-modal-host .ck-modal
+) :is(input, select, textarea),
+body.dark :is(
+    .people-modal,
+    .gov-modal,
+    .doc-modal,
+    .wf-modal,
+    .po-modal,
+    #ck-modal-host .ck-modal
+) :is(input, select, textarea) {
+    background-color: #090909 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+
+/* =========================================================
+   NETTOON — GLOBAL POPUP AND MODAL COLOUR SYSTEM
+   Dark mode popup background: #111110
+
+   Applies across all NEMS modules.
+   Light mode remains unchanged.
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   1. MAIN MODAL SURFACES
+   --------------------------------------------------------- */
+
+html[data-theme="dark"] :is(
+    [role="dialog"],
+    [aria-modal="true"],
+    dialog[open],
+    .modal,
+    .modal-content,
+    .modal-dialog,
+    .modal-container,
+    .modal-card,
+    .modal-panel,
+    .dialog-content,
+    .dialog-panel,
+    [class*="modal"]:not([class*="overlay"]):not([class*="backdrop"]),
+    [class*="Modal"]:not([class*="Overlay"]):not([class*="Backdrop"])
+),
+body.dark :is(
+    [role="dialog"],
+    [aria-modal="true"],
+    dialog[open],
+    .modal,
+    .modal-content,
+    .modal-dialog,
+    .modal-container,
+    .modal-card,
+    .modal-panel,
+    .dialog-content,
+    .dialog-panel,
+    [class*="modal"]:not([class*="overlay"]):not([class*="backdrop"]),
+    [class*="Modal"]:not([class*="Overlay"]):not([class*="Backdrop"])
+) {
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* ---------------------------------------------------------
+   2. MODAL HEADERS, BODIES AND FOOTERS
+   --------------------------------------------------------- */
+
+html[data-theme="dark"] :is(
+    [role="dialog"],
+    [aria-modal="true"],
+    dialog[open],
+    .modal,
+    .modal-content,
+    .modal-dialog,
+    .modal-container,
+    .modal-card,
+    .modal-panel,
+    [class*="modal"]:not([class*="overlay"]):not([class*="backdrop"]),
+    [class*="Modal"]:not([class*="Overlay"]):not([class*="Backdrop"])
+) :is(
+    .modal-header,
+    .modal-body,
+    .modal-footer,
+    .modal-title,
+    .dialog-header,
+    .dialog-body,
+    .dialog-footer,
+    .dialog-title
+),
+body.dark :is(
+    [role="dialog"],
+    [aria-modal="true"],
+    dialog[open],
+    .modal,
+    .modal-content,
+    .modal-dialog,
+    .modal-container,
+    .modal-card,
+    .modal-panel,
+    [class*="modal"]:not([class*="overlay"]):not([class*="backdrop"]),
+    [class*="Modal"]:not([class*="Overlay"]):not([class*="Backdrop"])
+) :is(
+    .modal-header,
+    .modal-body,
+    .modal-footer,
+    .modal-title,
+    .dialog-header,
+    .dialog-body,
+    .dialog-footer,
+    .dialog-title
+) {
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* ---------------------------------------------------------
+   3. NESTED MODAL CARDS AND SECTIONS
+   --------------------------------------------------------- */
+
+html[data-theme="dark"] :is(
+    [role="dialog"],
+    [aria-modal="true"],
+    dialog[open],
+    .modal,
+    .modal-content,
+    .modal-dialog,
+    .modal-container,
+    .modal-card,
+    .modal-panel,
+    [class*="modal"]:not([class*="overlay"]):not([class*="backdrop"]),
+    [class*="Modal"]:not([class*="Overlay"]):not([class*="Backdrop"])
+) :is(
+    .panel,
+    .card,
+    .section,
+    .form-section,
+    .form-panel,
+    .form-card,
+    .record-section,
+    .record-card,
+    .details-section,
+    .details-card
+),
+body.dark :is(
+    [role="dialog"],
+    [aria-modal="true"],
+    dialog[open],
+    .modal,
+    .modal-content,
+    .modal-dialog,
+    .modal-container,
+    .modal-card,
+    .modal-panel,
+    [class*="modal"]:not([class*="overlay"]):not([class*="backdrop"]),
+    [class*="Modal"]:not([class*="Overlay"]):not([class*="Backdrop"])
+) :is(
+    .panel,
+    .card,
+    .section,
+    .form-section,
+    .form-panel,
+    .form-card,
+    .record-section,
+    .record-card,
+    .details-section,
+    .details-card
+) {
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* ---------------------------------------------------------
+   4. MODAL TEXT
+   --------------------------------------------------------- */
+
+html[data-theme="dark"] :is(
+    [role="dialog"],
+    [aria-modal="true"],
+    dialog[open],
+    .modal,
+    .modal-content,
+    .modal-dialog,
+    .modal-container,
+    .modal-card,
+    .modal-panel,
+    [class*="modal"]:not([class*="overlay"]):not([class*="backdrop"]),
+    [class*="Modal"]:not([class*="Overlay"]):not([class*="Backdrop"])
+) :is(h1, h2, h3, h4, h5, h6, label),
+body.dark :is(
+    [role="dialog"],
+    [aria-modal="true"],
+    dialog[open],
+    .modal,
+    .modal-content,
+    .modal-dialog,
+    .modal-container,
+    .modal-card,
+    .modal-panel,
+    [class*="modal"]:not([class*="overlay"]):not([class*="backdrop"]),
+    [class*="Modal"]:not([class*="Overlay"]):not([class*="Backdrop"])
+) :is(h1, h2, h3, h4, h5, h6, label) {
+    color: #f9f7ef !important;
+}
+
+/* ---------------------------------------------------------
+   5. MODAL FORM CONTROLS
+   --------------------------------------------------------- */
+
+html[data-theme="dark"] :is(
+    [role="dialog"],
+    [aria-modal="true"],
+    dialog[open],
+    .modal,
+    .modal-content,
+    .modal-dialog,
+    .modal-container,
+    .modal-card,
+    .modal-panel,
+    [class*="modal"]:not([class*="overlay"]):not([class*="backdrop"]),
+    [class*="Modal"]:not([class*="Overlay"]):not([class*="Backdrop"])
+) :is(input, select, textarea),
+body.dark :is(
+    [role="dialog"],
+    [aria-modal="true"],
+    dialog[open],
+    .modal,
+    .modal-content,
+    .modal-dialog,
+    .modal-container,
+    .modal-card,
+    .modal-panel,
+    [class*="modal"]:not([class*="overlay"]):not([class*="backdrop"]),
+    [class*="Modal"]:not([class*="Overlay"]):not([class*="Backdrop"])
+) :is(input, select, textarea) {
+    background-color: #090909 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+html[data-theme="dark"] :is(
+    [role="dialog"],
+    [aria-modal="true"],
+    dialog[open],
+    .modal,
+    .modal-content,
+    .modal-dialog,
+    .modal-container,
+    .modal-card,
+    .modal-panel,
+    [class*="modal"]:not([class*="overlay"]):not([class*="backdrop"]),
+    [class*="Modal"]:not([class*="Overlay"]):not([class*="Backdrop"])
+) :is(input, textarea)::placeholder,
+body.dark :is(
+    [role="dialog"],
+    [aria-modal="true"],
+    dialog[open],
+    .modal,
+    .modal-content,
+    .modal-dialog,
+    .modal-container,
+    .modal-card,
+    .modal-panel,
+    [class*="modal"]:not([class*="overlay"]):not([class*="backdrop"]),
+    [class*="Modal"]:not([class*="Overlay"]):not([class*="Backdrop"])
+) :is(input, textarea)::placeholder {
+    color: #b8b3a8 !important;
+}

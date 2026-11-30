@@ -1842,14 +1842,14 @@ body.dark .doc-dept-card .doc-dept-copy strong {
 
 .gov-board-directory-heading h2 {
   margin: 5px 0 6px;
-  color: var(--text-primary);
+  color: var(--text);
   font-size: 21px;
   font-weight: 750;
 }
 
 .gov-board-directory-heading p {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -1866,20 +1866,20 @@ body.dark .doc-dept-card .doc-dept-copy strong {
   gap: 7px;
   padding: 15px 17px;
   min-width: 0;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--line);
   border-radius: 11px;
   background: transparent !important;
 }
 
 .gov-board-directory-summary span {
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 10px;
   font-weight: 750;
   letter-spacing: .07em;
 }
 
 .gov-board-directory-summary strong {
-  color: var(--text-primary);
+  color: var(--text);
   font-size: 24px;
   font-weight: 800;
   line-height: 1.2;
@@ -1887,9 +1887,9 @@ body.dark .doc-dept-card .doc-dept-copy strong {
 
 .gov-board-directory-warning {
   padding: 13px 15px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--line);
   border-radius: 9px;
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
   background: transparent !important;
@@ -1897,8 +1897,9 @@ body.dark .doc-dept-card .doc-dept-copy strong {
 
 .gov-board-member-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(280px, 1fr));
+  align-items: stretch;
+  gap: 18px;
   width: 100%;
 }
 
@@ -1907,14 +1908,16 @@ body.dark .doc-dept-card .doc-dept-copy strong {
   flex-direction: column;
   min-width: 0;
   padding: 19px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--line);
   border-radius: 13px;
-  background: transparent !important;
-  transition: border-color .2s ease, transform .2s ease;
+  background: var(--surface) !important;
+  box-shadow: 0 5px 18px rgba(28, 35, 48, .045);
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
 
 .gov-board-member-card:hover {
-  border-color: var(--accent-color);
+  border-color: var(--red);
+  box-shadow: 0 10px 26px rgba(28, 35, 48, .08);
   transform: translateY(-2px);
 }
 
@@ -1955,13 +1958,13 @@ body.dark .doc-dept-card .doc-dept-copy strong {
 .gov-board-member-name h3 {
   margin: 0 0 5px;
   overflow-wrap: anywhere;
-  color: var(--text-primary);
+  color: var(--text);
   font-size: 15px;
   font-weight: 750;
 }
 
 .gov-board-member-name span {
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -1972,26 +1975,26 @@ body.dark .doc-dept-card .doc-dept-copy strong {
   gap: 5px;
   margin-top: 19px;
   padding: 13px 14px;
-  border: 1px solid var(--border-color);
+  border: 1px solid var(--line);
   border-radius: 9px;
-  background: transparent !important;
+  background: var(--surface-2) !important;
 }
 
 .gov-board-member-label {
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 9px;
   font-weight: 800;
   letter-spacing: .09em;
 }
 
 .gov-board-member-position strong {
-  color: var(--text-primary);
+  color: var(--text);
   font-size: 14px;
   font-weight: 750;
 }
 
 .gov-board-classification {
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -2010,13 +2013,13 @@ body.dark .doc-dept-card .doc-dept-copy strong {
 }
 
 .gov-board-member-detail span {
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 10px;
 }
 
 .gov-board-member-detail strong {
   overflow-wrap: anywhere;
-  color: var(--text-primary);
+  color: var(--text);
   font-size: 12px;
   font-weight: 650;
 }
@@ -2027,8 +2030,8 @@ body.dark .doc-dept-card .doc-dept-copy strong {
   gap: 10px;
   margin-top: auto;
   padding: 14px 0;
-  border-top: 1px solid var(--border-color);
-  border-bottom: 1px solid var(--border-color);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
 
 .gov-board-member-equity > div {
@@ -2039,7 +2042,7 @@ body.dark .doc-dept-card .doc-dept-copy strong {
 }
 
 .gov-board-member-equity span {
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 9px;
   font-weight: 750;
   letter-spacing: .06em;
@@ -2047,14 +2050,14 @@ body.dark .doc-dept-card .doc-dept-copy strong {
 
 .gov-board-member-equity strong {
   overflow-wrap: anywhere;
-  color: var(--text-primary);
+  color: var(--text);
   font-size: 19px;
   font-weight: 800;
 }
 
 .gov-board-member-footnote {
   margin: 11px 0 0;
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 10px;
   line-height: 1.5;
 }
@@ -2070,7 +2073,7 @@ body.dark .doc-dept-card .doc-dept-copy strong {
 .gov-board-directory-empty {
   grid-column: 1 / -1;
   padding: 35px 20px;
-  border: 1px dashed var(--border-color);
+  border: 1px dashed var(--line);
   border-radius: 12px;
   text-align: center;
   background: transparent !important;
@@ -2078,21 +2081,21 @@ body.dark .doc-dept-card .doc-dept-copy strong {
 
 .gov-board-directory-empty h3 {
   margin: 0 0 8px;
-  color: var(--text-primary);
+  color: var(--text);
   font-size: 15px;
 }
 
 .gov-board-directory-empty p {
   max-width: 540px;
   margin: 0 auto 17px;
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.7;
 }
 
 .gov-board-directory-note {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--muted);
   font-size: 11px;
   line-height: 1.7;
 }
@@ -2128,6 +2131,17 @@ body.dark .doc-dept-card .doc-dept-copy strong {
   }
 }
 
+
+body.dark .gov-board-member-card {
+  background: var(--surface) !important;
+  border-color: var(--line);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+}
+
+body.dark .gov-board-member-card:hover {
+  border-color: var(--red);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .24);
+}
 
 /* =========================================================
    NEMS ACTIVITY FEED & NOTIFICATIONS
@@ -2577,3 +2591,463 @@ body.dark .nems-activity-item.is-unread { background:color-mix(in srgb, var(--re
   .nems-notification-header { padding:13px; }
   .nems-activity-item { padding:12px; }
 }
+
+.brand {
+    margin-top: 0;
+    padding-top: 6px;
+}
+
+.brand-copy {
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.sidebar {
+    padding-top: 8px;
+}
+
+
+/* =========================================================
+   NETTOON — DARK MODE CONTAINER BACKGROUND OVERRIDE
+   Match the official website header and footer: #111110
+   Light mode remains unchanged.
+   ========================================================= */
+
+html[data-theme="dark"] #page-content .metric-card,
+html[data-theme="dark"] #page-content .panel,
+html[data-theme="dark"] #page-content .module-card,
+html[data-theme="dark"] #page-content .people-directory-panel,
+
+html[data-theme="dark"] #page-content .ck-panel,
+html[data-theme="dark"] #page-content .po-panel,
+html[data-theme="dark"] #page-content .sa-panel,
+html[data-theme="dark"] #page-content .wf-panel,
+html[data-theme="dark"] #page-content .doc-side-panel,
+
+html[data-theme="dark"] #page-content .gov-composition-card,
+html[data-theme="dark"] #page-content .gov-executive-card,
+html[data-theme="dark"] #page-content .gov-board-member-card,
+
+html[data-theme="dark"] #page-content .department-card,
+html[data-theme="dark"] #page-content .wf-item-card,
+html[data-theme="dark"] #page-content .po-record-card,
+html[data-theme="dark"] #page-content .po-review-card,
+html[data-theme="dark"] #page-content .ck-record-card,
+
+html[data-theme="dark"] #page-content .ad-panel,
+html[data-theme="dark"] #page-content .ad-card,
+html[data-theme="dark"] #page-content .ad-metric,
+html[data-theme="dark"] #page-content .nems-notification-panel {
+
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* Nested content and headings */
+html[data-theme="dark"] #page-content .metric-card *,
+html[data-theme="dark"] #page-content .panel *,
+html[data-theme="dark"] #page-content .module-card *,
+html[data-theme="dark"] #page-content .department-card *,
+html[data-theme="dark"] #page-content .ad-card * {
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Headings and primary text */
+html[data-theme="dark"] #page-content .metric-card h1,
+html[data-theme="dark"] #page-content .metric-card h2,
+html[data-theme="dark"] #page-content .metric-card h3,
+html[data-theme="dark"] #page-content .panel h1,
+html[data-theme="dark"] #page-content .panel h2,
+html[data-theme="dark"] #page-content .panel h3,
+html[data-theme="dark"] #page-content .module-card h1,
+html[data-theme="dark"] #page-content .module-card h2,
+html[data-theme="dark"] #page-content .module-card h3 {
+    color: #f9f7ef;
+}
+
+/* Secondary text */
+html[data-theme="dark"] #page-content .metric-card p,
+html[data-theme="dark"] #page-content .panel p,
+html[data-theme="dark"] #page-content .module-card p,
+html[data-theme="dark"] #page-content .muted,
+html[data-theme="dark"] #page-content .text-muted {
+    color: #b8b3a8;
+}
+
+/* Form controls inside dark containers */
+html[data-theme="dark"] #page-content .metric-card input,
+html[data-theme="dark"] #page-content .panel input,
+html[data-theme="dark"] #page-content .panel select,
+html[data-theme="dark"] #page-content .panel textarea,
+html[data-theme="dark"] #page-content .module-card input,
+html[data-theme="dark"] #page-content .module-card select {
+    background-color: #090909;
+    color: #f9f7ef;
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+/* PEOPLE & HR — SUMMARY METRIC CARDS */
+html[data-theme="dark"] #page-content .people-stat-card,
+html[data-theme="dark"] #page-content .people-metric-card,
+html[data-theme="dark"] #page-content .people-summary-card,
+html[data-theme="dark"] #page-content .people-kpi-card {
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* GOVERNANCE — SUMMARY METRIC CARDS */
+html[data-theme="dark"] #page-content .gov-stat-card,
+html[data-theme="dark"] #page-content .gov-metric-card,
+html[data-theme="dark"] #page-content .gov-summary-card,
+html[data-theme="dark"] #page-content .gov-kpi-card {
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* DOCUMENT REPOSITORY — SUMMARY METRIC CARDS */
+html[data-theme="dark"] #page-content .doc-stat-card,
+html[data-theme="dark"] #page-content .doc-metric-card,
+html[data-theme="dark"] #page-content .doc-summary-card,
+html[data-theme="dark"] #page-content .doc-kpi-card {
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* FORMS & WORKFLOWS — SUMMARY METRIC CARDS */
+html[data-theme="dark"] #page-content .wf-stat-card,
+html[data-theme="dark"] #page-content .wf-metric-card,
+html[data-theme="dark"] #page-content .wf-summary-card,
+html[data-theme="dark"] #page-content .wf-kpi-card {
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* PERFORMANCE & OPERATIONS — SUMMARY METRIC CARDS */
+html[data-theme="dark"] #page-content .po-stat-card,
+html[data-theme="dark"] #page-content .po-metric-card,
+html[data-theme="dark"] #page-content .po-summary-card,
+html[data-theme="dark"] #page-content .po-kpi-card {
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* COMPANY KNOWLEDGE — SUMMARY METRIC CARDS */
+html[data-theme="dark"] #page-content .ck-stat-card,
+html[data-theme="dark"] #page-content .ck-metric-card,
+html[data-theme="dark"] #page-content .ck-summary-card,
+html[data-theme="dark"] #page-content .ck-kpi-card {
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+
+/* =========================================================
+   NETTOON — SIDEBAR ACTIVE INDICATOR & SQUARE CORNERS
+   ========================================================= */
+
+/* Remove the red active indicator */
+#main-nav a::before,
+#main-nav a::after,
+#main-nav button::before,
+#main-nav button::after,
+#main-nav [aria-current="page"]::before,
+#main-nav [aria-current="page"]::after,
+#main-nav .active::before,
+#main-nav .active::after,
+#main-nav .nav-link.active::before,
+#main-nav .nav-link.active::after {
+    content: none !important;
+    display: none !important;
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+/* Remove left-side borders and inset indicators from active items */
+#main-nav .active,
+#main-nav .nav-link.active,
+#main-nav [aria-current="page"],
+#main-nav a.active,
+#main-nav button.active {
+    border-left: 0 !important;
+    box-shadow: none !important;
+}
+
+/* Square corners for all sidebar navigation elements */
+#main-nav,
+#main-nav *,
+.sidebar,
+.sidebar *,
+.site-sidebar,
+.site-sidebar *,
+aside,
+aside * {
+    border-radius: 0 !important;
+}
+
+
+/* =========================================================
+   NETTOON — PEOPLE & HR PERSONNEL PROFILE CONTAINERS
+   Dark mode: match official website footer #111110
+   ========================================================= */
+
+/* Personnel profile and detail containers */
+html[data-theme="dark"] #page-content .people-profile,
+html[data-theme="dark"] #page-content .people-profile-card,
+html[data-theme="dark"] #page-content .people-profile-header,
+html[data-theme="dark"] #page-content .people-profile-details,
+html[data-theme="dark"] #page-content .people-detail-card,
+html[data-theme="dark"] #page-content .person-detail-card,
+html[data-theme="dark"] #page-content .person-record-card,
+html[data-theme="dark"] #page-content .person-modal,
+html[data-theme="dark"] #page-content .people-modal,
+html[data-theme="dark"] #page-content .person-drawer,
+html[data-theme="dark"] #page-content .people-drawer,
+
+/* Professional profile sections */
+html[data-theme="dark"] #page-content .professional-profile,
+html[data-theme="dark"] #page-content .profile-section,
+html[data-theme="dark"] #page-content .profile-details,
+html[data-theme="dark"] #page-content .skills-section,
+html[data-theme="dark"] #page-content .experience-section,
+html[data-theme="dark"] #page-content .qualifications-section,
+html[data-theme="dark"] #page-content .development-goals,
+
+/* Department repository */
+html[data-theme="dark"] #page-content .department-repository,
+html[data-theme="dark"] #page-content .department-workspace,
+html[data-theme="dark"] #page-content .people-repository,
+
+/* Edit forms and record panels */
+html[data-theme="dark"] #page-content .person-edit-panel,
+html[data-theme="dark"] #page-content .people-edit-panel,
+html[data-theme="dark"] #page-content .person-form,
+html[data-theme="dark"] #page-content .people-form {
+
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Text inside profile containers */
+html[data-theme="dark"] #page-content .people-profile *,
+html[data-theme="dark"] #page-content .person-modal *,
+html[data-theme="dark"] #page-content .professional-profile *,
+html[data-theme="dark"] #page-content .department-repository * {
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Form controls */
+html[data-theme="dark"] #page-content .person-modal input,
+html[data-theme="dark"] #page-content .person-modal select,
+html[data-theme="dark"] #page-content .person-modal textarea,
+html[data-theme="dark"] #page-content .people-form input,
+html[data-theme="dark"] #page-content .people-form select,
+html[data-theme="dark"] #page-content .people-form textarea {
+    background-color: #090909;
+    color: #f9f7ef;
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+
+/* =========================================================
+   NETTOON — UNIFIED DARK MODE SUMMARY CARD OVERRIDE
+   Official background colour: #111110
+   Applies to all requested summary metric cards.
+   Dark mode only.
+   ========================================================= */
+
+html[data-theme="dark"],
+body.dark {
+    --section-container-bg: #111110;
+    --section-container-text: #f9f7ef;
+    --section-container-muted: #b8b3a8;
+    --section-container-border: rgba(255, 255, 255, 0.14);
+}
+
+/* PEOPLE & HR */
+html[data-theme="dark"] #page-content :is(
+    .people-metric,
+    .people-stat-card,
+    .people-metric-card,
+    .people-summary-card,
+    .people-kpi-card
+),
+body.dark #page-content :is(
+    .people-metric,
+    .people-stat-card,
+    .people-metric-card,
+    .people-summary-card,
+    .people-kpi-card
+),
+
+/* GOVERNANCE */
+html[data-theme="dark"] #page-content :is(
+    .gov-metric,
+    .gov-stat-card,
+    .gov-metric-card,
+    .gov-summary-card,
+    .gov-kpi-card
+),
+body.dark #page-content :is(
+    .gov-metric,
+    .gov-stat-card,
+    .gov-metric-card,
+    .gov-summary-card,
+    .gov-kpi-card
+),
+
+/* DOCUMENT REPOSITORY */
+html[data-theme="dark"] #page-content :is(
+    .doc-metric,
+    .doc-stat-card,
+    .doc-metric-card,
+    .doc-summary-card,
+    .doc-kpi-card
+),
+body.dark #page-content :is(
+    .doc-metric,
+    .doc-stat-card,
+    .doc-metric-card,
+    .doc-summary-card,
+    .doc-kpi-card
+),
+
+/* FORMS & WORKFLOWS */
+html[data-theme="dark"] #page-content :is(
+    .wf-metric,
+    .wf-stat-card,
+    .wf-metric-card,
+    .wf-summary-card,
+    .wf-kpi-card
+),
+body.dark #page-content :is(
+    .wf-metric,
+    .wf-stat-card,
+    .wf-metric-card,
+    .wf-summary-card,
+    .wf-kpi-card
+),
+
+/* PERFORMANCE & OPERATIONS */
+html[data-theme="dark"] #page-content :is(
+    .po-metric,
+    .po-stat-card,
+    .po-metric-card,
+    .po-summary-card,
+    .po-kpi-card
+),
+body.dark #page-content :is(
+    .po-metric,
+    .po-stat-card,
+    .po-metric-card,
+    .po-summary-card,
+    .po-kpi-card
+),
+
+/* COMPANY KNOWLEDGE */
+html[data-theme="dark"] #page-content :is(
+    .ck-metric,
+    .ck-stat-card,
+    .ck-metric-card,
+    .ck-summary-card,
+    .ck-kpi-card
+),
+body.dark #page-content :is(
+    .ck-metric,
+    .ck-stat-card,
+    .ck-metric-card,
+    .ck-summary-card,
+    .ck-kpi-card
+) {
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* =========================================================
+   NETTOON — PERSONNEL PROFILE CONTAINER OVERRIDE
+   Consolidated replacement for duplicated profile rules.
+   ========================================================= */
+
+html[data-theme="dark"] #page-content :is(
+    .people-profile,
+    .people-profile-card,
+    .people-profile-header,
+    .people-profile-details,
+    .people-detail-card,
+    .person-detail-card,
+    .person-record-card,
+    .person-modal,
+    .people-modal,
+    .person-drawer,
+    .people-drawer,
+    .professional-profile,
+    .profile-section,
+    .profile-details,
+    .skills-section,
+    .experience-section,
+    .qualifications-section,
+    .development-goals,
+    .department-repository,
+    .department-workspace,
+    .people-repository,
+    .person-edit-panel,
+    .people-edit-panel,
+    .person-form,
+    .people-form
+),
+body.dark #page-content :is(
+    .people-profile,
+    .people-profile-card,
+    .people-profile-header,
+    .people-profile-details,
+    .people-detail-card,
+    .person-detail-card,
+    .person-record-card,
+    .person-modal,
+    .people-modal,
+    .person-drawer,
+    .people-drawer,
+    .professional-profile,
+    .profile-section,
+    .profile-details,
+    .skills-section,
+    .experience-section,
+    .qualifications-section,
+    .development-goals,
+    .department-repository,
+    .department-workspace,
+    .people-repository,
+    .person-edit-panel,
+    .people-edit-panel,
+    .person-form,
+    .people-form
+) {
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* =========================================================
+   SECURITY & ACCESS — SUMMARY METRIC CARDS
+   ========================================================= */
+
+html[data-theme="dark"] #page-content .sa-stat-card,
+html[data-theme="dark"] #page-content .sa-metric-card,
+html[data-theme="dark"] #page-content .sa-summary-card,
+html[data-theme="dark"] #page-content .sa-kpi-card,
+html[data-theme="dark"] #page-content .sa-metric,
+html[data-theme="dark"] #page-content .sa-stat {
+
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+

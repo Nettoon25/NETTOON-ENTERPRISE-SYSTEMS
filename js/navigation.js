@@ -80,6 +80,34 @@
 
       window.NEMSWorkflows.render();
 
+    } else if (page === "performance" && window.NEMSPerformance) {
+      if (location.hash !== "#performance") {
+        history.replaceState(null, "", "#performance");
+      }
+
+      window.NEMSPerformance.render();
+
+    } else if (page === "security" && window.NEMSSecurity) {
+      if (location.hash !== "#security") {
+        history.replaceState(null, "", "#security");
+      }
+
+      window.NEMSSecurity.render();
+
+    } else if (page === "knowledge" && window.NEMSKnowledge) {
+      if (location.hash !== "#knowledge") {
+        history.replaceState(null, "", "#knowledge");
+      }
+
+      window.NEMSKnowledge.render();
+
+    } else if (page === "admin" && window.NEMSAdmin) {
+      if (location.hash !== "#admin") {
+        history.replaceState(null, "", "#admin");
+      }
+
+      window.NEMSAdmin.render();
+
     } else {
       if (location.hash !== `#${page}`) {
         history.replaceState(null, "", `#${page}`);

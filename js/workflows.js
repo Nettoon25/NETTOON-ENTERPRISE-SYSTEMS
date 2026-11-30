@@ -124,9 +124,6 @@
   let statusFilter = "All";
   let modal = null;
 
-  let originalShowPage = null;
-  let wrappedShowPage = null;
-
   /* ---------------------------------------------------------
      UTILITIES
   --------------------------------------------------------- */
@@ -474,60 +471,6 @@
     link.href = "css/workflows.css";
     link.dataset.nemsWorkflowsStyle = "true";
     document.head.appendChild(link);
-  }
-
-  /* ---------------------------------------------------------
-     NAVIGATION INTEGRATION
-  --------------------------------------------------------- */
-
-  function showModule() {
-    const page = document.getElementById("page-content");
-    if (!page) return;
-
-    closeModal();
-    render();
-    document.getElementById("sidebar")?.classList.remove("open");
-  }
-
-  function installNavigationAdapter() {
-    const navigation = window.NEMSNavigation;
-
-    if (navigation && typeof navigation.showPage === "function" &&
-        !navigation.showPage.__nemsWorkflowsWrapped) {
-      originalShowPage = navigation.showPage;
-
-      wrappedShowPage = function (pageName, ...args) {
-        if (pageName === "workflows") {
-          showModule();
-          return;
-        }
-
-        return originalShowPage.call(this, pageName, ...args);
-      };
-
-      wrappedShowPage.__nemsWorkflowsWrapped = true;
-      navigation.showPage = wrappedShowPage;
-    }
-
-    document.addEventListener("click", function (event) {
-      const target = event.target instanceof Element
-        ? event.target
-        : event.target?.parentElement;
-
-      if (!target) return;
-
-      const pageLink = target.closest('[data-page="workflows"]');
-
-      if (pageLink) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        showModule();
-      }
-    }, true);
-
-    if (location.hash.replace(/^#/, "") === "workflows") {
-      showModule();
-    }
   }
 
   /* ---------------------------------------------------------
@@ -2349,7 +2292,11 @@
     },
 
     open: function () {
-      showModule();
+      if (window.NEMSNavigation?.showPage) {
+        window.NEMSNavigation.showPage("workflows");
+      } else {
+        render();
+      }
     }
   };
 
@@ -2358,7 +2305,6 @@
   --------------------------------------------------------- */
 
   loadStylesheet();
-  installNavigationAdapter();
 
   console.info("NEMS Forms & Workflows v" + VERSION + " initialized.");
 })();
