@@ -1,8 +1,12 @@
-/* NEMS Governance v1.0.0
+
+/* NEMS Governance v1.1.0
    Board Members Directory, formal appointments and live People & HR integration.
 
    Governance owns appointments, ownership entries, resolutions and meetings.
    People & HR owns personnel identity, relationships and profile photographs.
+
+   Canonical personnel identifier: personId
+   Legacy personnel identifier: id (supported for compatibility).
 
    Board hierarchy:
    1. CEO
@@ -187,17 +191,13 @@
     const role = record?.role || '';
     const position = positionDetails(category, role);
 
-    if (position.value === 'Unclassified') {
-      return {
-        ...record,
-        classification: 'Unclassified'
-      };
-    }
-
     return {
       ...record,
-      category: position.value,
-      role: position.label,
+      personId: String(
+        record?.personId ||
+        record?.personnelId ||
+        ''
+      ),
       classification: position.classification
     };
   }
@@ -238,7 +238,14 @@
         : [],
 
       ownershipEntries: Array.isArray(source?.ownershipEntries)
-        ? source.ownershipEntries
+        ? source.ownershipEntries.map(record => ({
+            ...record,
+            personId: String(
+              record?.personId ||
+              record?.personnelId ||
+              ''
+            )
+          }))
         : [],
 
       resolutions: Array.isArray(source?.resolutions)
@@ -248,7 +255,12 @@
         : [],
 
       meetings: Array.isArray(source?.meetings)
-        ? source.meetings.filter(record =>
+        ? source.meetings.map(record => ({
+            ...record,
+            attendeeIds: Array.isArray(record.attendeeIds)
+              ? record.attendeeIds.map(String)
+              : []
+          })).filter(record =>
             record.id !== 'MTG-001'
           )
         : []
@@ -292,37 +304,7 @@
   };
 
   /* =========================================
-     STORAGE
-  ========================================= */
-
-  function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify(db));
-    } catch (error) {
-      console.error('Governance storage failed:', error);
-
-      window.NEMSApp?.toast(
-        'Could not save the Governance record.'
-      );
-
-      return false;
-    }
-
-    window.NEMSCore?.emit(
-      'Governance',
-      'Governance register updated',
-      'A governance record was created or updated.'
-    );
-
-    window.dispatchEvent(
-      new CustomEvent('nems:governance-updated')
-    );
-
-    return true;
-  }
-
-  /* =========================================
-     PEOPLE & HR INTEGRATION
+     PEOPLE & HR IDENTITY INTEGRATION
   ========================================= */
 
   function people() {
@@ -330,15 +312,38 @@
     return Array.isArray(records) ? records : [];
   }
 
+  /*
+   * Canonical personnel identity.
+   * People & HR uses personId.
+   * Legacy id is supported for older records.
+   */
+
+  function personIdOf(person) {
+    return String(
+      person?.personId ||
+      person?.id ||
+      ''
+    );
+  }
+
   function personById(id) {
-    return people().find(person => person.id === id) || null;
+    const target = String(id || '');
+
+    if (!target) return null;
+
+    return people().find(
+      person => personIdOf(person) === target
+    ) || null;
   }
 
   function fullName(person) {
+    if (!person) return 'Unnamed personnel';
+
     return [
-      person?.firstName,
-      person?.lastName
-    ].filter(Boolean).join(' ').trim() || 'Unnamed personnel';
+      person.firstName,
+      person.lastName
+    ].filter(Boolean).join(' ').trim() ||
+      String(person.fullName || person.name || 'Unnamed personnel');
   }
 
   function hasRelationship(person, relationship) {
@@ -368,11 +373,13 @@
       ? shareholders()
       : directors();
 
+    const selected = String(selectedId || '');
+
     if (
-      selectedId &&
-      !records.some(person => person.id === selectedId)
+      selected &&
+      !records.some(person => personIdOf(person) === selected)
     ) {
-      const historicPerson = personById(selectedId);
+      const historicPerson = personById(selected);
 
       if (historicPerson) {
         records = [...records, historicPerson];
@@ -382,19 +389,26 @@
     return `
       <option value="">Select a People &amp; HR member</option>
 
-      ${records.map(person => `
-        <option
-          value="${esc(person.id)}"
-          ${selectedId === person.id ? 'selected' : ''}
-        >
-          ${esc(fullName(person))} · ${esc(person.id)}
-          ${!hasRelationship(person, relationship)
-            ? ' · Relationship changed'
-            : ''}
-        </option>
-      `).join('')}
+      ${records.map(person => {
+        const id = personIdOf(person);
+        const relationshipActive = hasRelationship(person, relationship);
+
+        return `
+          <option
+            value="${esc(id)}"
+            ${selected === id ? 'selected' : ''}
+          >
+            ${esc(fullName(person))} · ${esc(id)}
+            ${!relationshipActive ? ' · Relationship changed' : ''}
+          </option>
+        `;
+      }).join('')}
     `;
   }
+
+  /* =========================================
+     PROFILE PHOTOGRAPHS
+  ========================================= */
 
   function profileImage(person) {
     if (!person) {
@@ -403,13 +417,15 @@
       `;
     }
 
+    const id = personIdOf(person);
+
     try {
       const markup =
         window.NEMSPeople?.personProfileImage?.(person);
 
       if (markup) {
         return `
-          <div class="gov-person-photo" data-person-photo="${esc(person.id)}">
+          <div class="gov-person-photo" data-person-photo="${esc(id)}">
             ${markup}
           </div>
         `;
@@ -432,7 +448,7 @@
       .toUpperCase();
 
     return `
-      <div class="gov-person-photo" data-person-photo="${esc(person.id)}">
+      <div class="gov-person-photo" data-person-photo="${esc(id)}">
         ${photo
           ? `<img src="${esc(photo)}" alt="${esc(fullName(person))}">`
           : `<span class="gov-person-initials">${esc(initials)}</span>`
@@ -444,12 +460,14 @@
   function refreshProfileImages() {
     if (!root) return;
 
+    const elements = [
+      ...document.querySelectorAll(
+        '#page-content [data-person-photo], #gov-modal [data-person-photo]'
+      )
+    ];
+
     const ids = new Set(
-      [
-        ...document.querySelectorAll(
-          '#page-content [data-person-photo], #gov-modal [data-person-photo]'
-        )
-      ]
+      elements
         .map(element => element.dataset.personPhoto)
         .filter(Boolean)
     );
@@ -460,40 +478,84 @@
   }
 
   /* =========================================
+     STORAGE
+  ========================================= */
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(db));
+    } catch (error) {
+      console.error('Governance storage failed:', error);
+
+      window.NEMSApp?.toast(
+        'Could not save the Governance record.'
+      );
+
+      return false;
+    }
+
+    window.NEMSCore?.emit(
+      'Governance',
+      'Governance register updated',
+      'A governance record was created or updated.'
+    );
+
+    window.dispatchEvent(
+      new CustomEvent('nems:governance-updated', {
+        detail: {
+          source: 'governance',
+          timestamp: now()
+        }
+      })
+    );
+
+    return true;
+  }
+
+  /* =========================================
      GOVERNANCE LOOKUPS
   ========================================= */
 
   function appointmentFor(personId) {
+    const target = String(personId || '');
+
     return db.appointments.find(
-      item => item.personId === personId
+      item => String(item.personId || '') === target
     ) || null;
   }
 
   function ownershipFor(personId) {
+    const target = String(personId || '');
+
     return db.ownershipEntries.find(
-      item => item.personId === personId
+      item => String(item.personId || '') === target
     ) || null;
   }
 
   function ownershipEntriesFor(personId) {
+    const target = String(personId || '');
+
     return db.ownershipEntries.filter(
-      entry => entry.personId === personId
+      entry => String(entry.personId || '') === target
     );
   }
 
   /*
    * All current People & HR Directors and all personnel linked
-   * to Governance appointments remain visible in the register.
-   * A changed Director relationship does not erase an appointment.
+   * to existing Governance appointments remain visible.
+   *
+   * Removing a Director relationship does not erase a formal
+   * appointment or its history.
    */
 
   function boardRecords() {
     const ids = new Set([
-      ...directors().map(person => person.id),
-      ...db.appointments.map(item => item.personId)
+      ...directors().map(personIdOf),
+      ...db.appointments.map(item => String(item.personId || ''))
     ]);
 
     return [...ids]
+      .filter(Boolean)
       .map(id => {
         const person = personById(id);
 
@@ -503,6 +565,7 @@
 
         return {
           person,
+          personId: id,
           appointment,
           relationshipActive: hasRelationship(person, 'Director')
         };
@@ -600,31 +663,35 @@
 
   function ownershipRecords() {
     const ids = new Set([
-      ...shareholders().map(person => person.id),
-      ...db.ownershipEntries.map(entry => entry.personId)
+      ...shareholders().map(personIdOf),
+      ...db.ownershipEntries.map(entry => String(entry.personId || ''))
     ]);
 
-    return [...ids].flatMap(id => {
-      const person = personById(id);
+    return [...ids]
+      .filter(Boolean)
+      .flatMap(id => {
+        const person = personById(id);
 
-      if (!person) return [];
+        if (!person) return [];
 
-      const entries = ownershipEntriesFor(id);
+        const entries = ownershipEntriesFor(id);
 
-      if (!entries.length) {
-        return [{
+        if (!entries.length) {
+          return [{
+            person,
+            personId: id,
+            ownership: null,
+            relationshipActive: hasRelationship(person, 'Shareholder')
+          }];
+        }
+
+        return entries.map(ownership => ({
           person,
-          ownership: null,
+          personId: id,
+          ownership,
           relationshipActive: hasRelationship(person, 'Shareholder')
-        }];
-      }
-
-      return entries.map(ownership => ({
-        person,
-        ownership,
-        relationshipActive: hasRelationship(person, 'Shareholder')
-      }));
-    });
+        }));
+      });
   }
 
   /* =========================================
@@ -685,14 +752,9 @@
       : '—';
   }
 
-  /*
-   * Board directory ownership summary.
-   * Multiple ownership entries and share classes are combined
-   * for display, without changing the underlying ownership records.
-   */
-
   function ownershipSummaryForPerson(personId) {
     const entries = ownershipEntriesFor(personId);
+
     const qualifying = entries.filter(entry =>
       countsTowardOwnership(entry.status)
     );
@@ -840,8 +902,8 @@
      BOARD MEMBER DIRECTORY
   ========================================= */
 
-  function boardMemberCard({ person, appointment }) {
-    const ownership = ownershipSummaryForPerson(person.id);
+  function boardMemberCard({ person, personId, appointment }) {
+    const ownership = ownershipSummaryForPerson(personId);
     const position = boardPositionLabel(appointment);
     const classification = boardClassification(appointment);
 
@@ -865,7 +927,7 @@
 
             <div class="gov-board-member-name">
               <h3>${esc(fullName(person))}</h3>
-              <span>${esc(person.id)}</span>
+              <span>${esc(personId)}</span>
             </div>
           </div>
 
@@ -885,7 +947,7 @@
         <div class="gov-board-member-details">
           <div class="gov-board-member-detail">
             <span>Personnel ID</span>
-            <strong>${esc(person.id)}</strong>
+            <strong>${esc(personId)}</strong>
           </div>
 
           <div class="gov-board-member-detail">
@@ -934,14 +996,14 @@
         <div class="gov-board-member-actions">
           <button
             class="gov-row-action"
-            data-gov-person-edit="${esc(person.id)}"
+            data-gov-person-edit="${esc(personId)}"
           >
             Edit appointment
           </button>
 
           <button
             class="gov-row-action"
-            data-gov-person-ownership-add="${esc(person.id)}"
+            data-gov-person-ownership-add="${esc(personId)}"
           >
             Add share record
           </button>
@@ -1094,7 +1156,7 @@
             </button>
           </div>
 
-          ${board.slice(0, 5).map(({ person, appointment, relationshipActive }) => `
+          ${board.slice(0, 5).map(({ person, personId, appointment, relationshipActive }) => `
             <div class="gov-list-row">
               ${profileImage(person)}
 
@@ -1106,7 +1168,7 @@
                       ? boardPositionLabel(appointment)
                       : 'Appointment not recorded'
                   )}
-                  · ${esc(person.id)}
+                  · ${esc(personId)}
                 </small>
               </div>
 
@@ -1204,7 +1266,7 @@
           </thead>
 
           <tbody>
-            ${records.map(({ person, ownership, relationshipActive }) => `
+            ${records.map(({ person, personId, ownership, relationshipActive }) => `
               <tr>
                 <td>
                   <div class="gov-person-cell">
@@ -1216,7 +1278,7 @@
                     : ''}
                 </td>
 
-                <td>${esc(person.id)}</td>
+                <td>${esc(personId)}</td>
                 <td>${esc(ownership?.className || 'Not recorded')}</td>
                 <td>${ownership ? fmt(ownership.shares) : 'Not recorded'}</td>
                 <td>
@@ -1240,7 +1302,7 @@
 
                       <button
                         class="gov-row-action"
-                        data-gov-person-ownership-add="${esc(person.id)}"
+                        data-gov-person-ownership-add="${esc(personId)}"
                       >
                         Add entry
                       </button>
@@ -1268,10 +1330,10 @@
   ========================================= */
 
   function boardRegister() {
-    const records = boardRecords().filter(({ person, appointment }) => {
+    const records = boardRecords().filter(({ person, personId, appointment }) => {
       const searchable = [
         fullName(person),
-        person.id,
+        personId,
         person.email,
         person.phone,
         person.department,
@@ -1340,7 +1402,7 @@
             </thead>
 
             <tbody>
-              ${records.map(({ person, appointment, relationshipActive }) => `
+              ${records.map(({ person, personId, appointment, relationshipActive }) => `
                 <tr>
                   <td>
                     <div class="gov-person-cell">
@@ -1352,7 +1414,7 @@
                       : ''}
                   </td>
 
-                  <td>${esc(person.id)}</td>
+                  <td>${esc(personId)}</td>
 
                   <td>
                     ${appointment
@@ -1383,7 +1445,7 @@
                   <td>
                     <button
                       class="gov-row-action"
-                      data-gov-person-edit="${esc(person.id)}"
+                      data-gov-person-edit="${esc(personId)}"
                     >
                       ${appointment ? 'Edit appointment' : 'Add appointment'}
                     </button>
@@ -1420,10 +1482,10 @@
   ========================================= */
 
   function ownershipRegister() {
-    const records = ownershipRecords().filter(({ person, ownership }) => {
+    const records = ownershipRecords().filter(({ person, personId, ownership }) => {
       const searchable = [
         fullName(person),
-        person.id,
+        personId,
         person.email,
         person.phone,
         ownership?.className,
@@ -1946,10 +2008,10 @@
           <select name="ownerPersonId">
             <option value="">Select a board member (optional)</option>
 
-            ${boardRecords().map(({ person, appointment }) => `
+            ${boardRecords().map(({ person, personId, appointment }) => `
               <option
-                value="${esc(person.id)}"
-                ${record.ownerPersonId === person.id ? 'selected' : ''}
+                value="${esc(personId)}"
+                ${record.ownerPersonId === personId ? 'selected' : ''}
               >
                 ${esc(fullName(person))}
                 · ${esc(
@@ -1994,14 +2056,14 @@
 
     if (type === 'meetings') {
       const selectedAttendees = Array.isArray(record.attendeeIds)
-        ? record.attendeeIds
+        ? record.attendeeIds.map(String)
         : [];
 
       const board = boardRecords();
-      const boardIds = new Set(board.map(item => item.person.id));
+      const boardIds = new Set(board.map(item => item.personId));
 
       const otherPeople = people()
-        .filter(person => !boardIds.has(person.id))
+        .filter(person => !boardIds.has(personIdOf(person)))
         .sort((a, b) =>
           fullName(a).localeCompare(fullName(b))
         );
@@ -2052,10 +2114,10 @@
 
           <select name="attendeeIds" multiple size="8">
             <optgroup label="Board members">
-              ${board.map(({ person, appointment }) => `
+              ${board.map(({ person, personId, appointment }) => `
                 <option
-                  value="${esc(person.id)}"
-                  ${selectedAttendees.includes(person.id) ? 'selected' : ''}
+                  value="${esc(personId)}"
+                  ${selectedAttendees.includes(personId) ? 'selected' : ''}
                 >
                   ${esc(fullName(person))}
                   · ${esc(
@@ -2068,14 +2130,18 @@
             </optgroup>
 
             <optgroup label="Other People &amp; HR personnel">
-              ${otherPeople.map(person => `
-                <option
-                  value="${esc(person.id)}"
-                  ${selectedAttendees.includes(person.id) ? 'selected' : ''}
-                >
-                  ${esc(fullName(person))} · ${esc(person.id)}
-                </option>
-              `).join('')}
+              ${otherPeople.map(person => {
+                const id = personIdOf(person);
+
+                return `
+                  <option
+                    value="${esc(id)}"
+                    ${selectedAttendees.includes(id) ? 'selected' : ''}
+                  >
+                    ${esc(fullName(person))} · ${esc(id)}
+                  </option>
+                `;
+              }).join('')}
             </optgroup>
           </select>
 
@@ -2184,7 +2250,7 @@
             <div>
               <strong>${esc(fullName(linkedPerson))}</strong>
               <small>
-                ${esc(linkedPerson.id)}
+                ${esc(personIdOf(linkedPerson))}
                 · ${esc(linkedPerson.email || 'No email recorded')}
               </small>
             </div>
@@ -2241,8 +2307,8 @@
     let data = [];
 
     if (tab === 'board') {
-      data = boardRecords().map(({ person, appointment, relationshipActive }) => ({
-        personnelId: person.id,
+      data = boardRecords().map(({ person, personId, appointment, relationshipActive }) => ({
+        personnelId: personId,
         name: fullName(person),
         department: person.department || '',
         phone: person.phone || '',
@@ -2261,9 +2327,9 @@
         notes: appointment?.notes || ''
       }));
     } else if (tab === 'ownership') {
-      data = ownershipRecords().map(({ person, ownership, relationshipActive }) => ({
+      data = ownershipRecords().map(({ person, personId, ownership, relationshipActive }) => ({
         ownershipRecordId: ownership?.id || '',
-        personnelId: person.id,
+        personnelId: personId,
         name: fullName(person),
         phone: person.phone || '',
         email: person.email || '',
@@ -2487,7 +2553,9 @@
 
     const { type, id, list } = modal;
 
-    /* Validate People & HR-linked records. */
+    /* -----------------------------------------
+       PEOPLE & HR VALIDATION
+    ----------------------------------------- */
 
     if (type === 'board' || type === 'ownership') {
       const linked = personById(values.personId);
@@ -2499,6 +2567,8 @@
         return;
       }
 
+      const canonicalId = personIdOf(linked);
+
       const requiredRelationship = type === 'board'
         ? 'Director'
         : 'Shareholder';
@@ -2509,7 +2579,7 @@
 
       const isExistingLinkedRecord =
         existingRecord &&
-        existingRecord.personId === linked.id;
+        String(existingRecord.personId) === canonicalId;
 
       if (
         !hasRelationship(linked, requiredRelationship) &&
@@ -2521,10 +2591,12 @@
         return;
       }
 
-      values.personId = linked.id;
+      values.personId = canonicalId;
     }
 
-    /* Validate board appointment. */
+    /* -----------------------------------------
+       BOARD APPOINTMENT VALIDATION
+    ----------------------------------------- */
 
     if (type === 'board') {
       const position = BOARD_POSITIONS.find(
@@ -2546,19 +2618,19 @@
         values.status === ACTIVE_APPOINTMENT_STATUS;
 
       /*
-       * Each executive office may have only one active appointment.
-       * Pending, ended and suspended appointments do not occupy a slot.
-       * Exclude the appointment being edited from duplicate checks.
+       * One active appointment per executive office.
        */
 
       if (
         isSubmittingActive &&
-        ['CEO', 'COO', 'CFO', 'CTO'].includes(values.category)
+        EXECUTIVE_OFFICES.some(
+          office => office.value === values.category
+        )
       ) {
         const duplicatePosition = db.appointments.find(item =>
           item.id !== id &&
-          item.category === values.category &&
-          item.status === ACTIVE_APPOINTMENT_STATUS
+          normalizePosition(item.category, item.role) === values.category &&
+          isActiveAppointment(item)
         );
 
         if (duplicatePosition) {
@@ -2570,25 +2642,41 @@
       }
 
       /*
-       * This prototype permits one appointment record per person.
-       * Editing an existing appointment does not create a second one.
+       * One appointment record per person in this prototype.
+       * Edit the existing record instead of creating a second one.
        */
 
       const duplicatePerson = db.appointments.find(item =>
-        item.personId === values.personId &&
-        item.id !== id &&
-        item.status === ACTIVE_APPOINTMENT_STATUS
+        String(item.personId || '') === values.personId &&
+        item.id !== id
       );
 
-      if (isSubmittingActive && duplicatePerson) {
+      if (duplicatePerson) {
         window.NEMSApp?.toast(
-          'This person already has an active Governance appointment. Edit the existing appointment instead.'
+          'This person already has a Governance appointment record. Edit the existing appointment instead.'
+        );
+        return;
+      }
+
+      /*
+       * Appointment date checks.
+       */
+
+      if (
+        values.appointed &&
+        values.termEnd &&
+        values.termEnd < values.appointed
+      ) {
+        window.NEMSApp?.toast(
+          'The term end date cannot be earlier than the appointment date.'
         );
         return;
       }
     }
 
-    /* Validate ownership share quantity. */
+    /* -----------------------------------------
+       OWNERSHIP VALIDATION
+    ----------------------------------------- */
 
     if (type === 'ownership') {
       const shares = Number(values.shares);
@@ -2611,17 +2699,44 @@
       }
     }
 
-    /* Store meeting attendees using permanent personnel IDs. */
+    /* -----------------------------------------
+       MEETING ATTENDEES
+    ----------------------------------------- */
 
     if (type === 'meetings') {
-      values.attendeeIds = formData.getAll('attendeeIds');
+      values.attendeeIds = [
+        ...new Set(
+          formData.getAll('attendeeIds')
+            .map(String)
+            .filter(id => Boolean(personById(id)))
+        )
+      ];
     }
 
-    /*
-     * When editing a board appointment, locate it by its record ID
-     * first. This ensures changing the linked person updates the same
-     * appointment instead of inserting a second record.
-     */
+    /* -----------------------------------------
+       RESOLUTION PERSON REFERENCE
+    ----------------------------------------- */
+
+    if (type === 'resolutions') {
+      if (values.ownerPersonId) {
+        const owner = personById(values.ownerPersonId);
+
+        if (!owner) {
+          window.NEMSApp?.toast(
+            'The selected responsible board member could not be found in People & HR.'
+          );
+          return;
+        }
+
+        values.ownerPersonId = personIdOf(owner);
+      } else {
+        values.ownerPersonId = '';
+      }
+    }
+
+    /* -----------------------------------------
+       RECORD CREATE / UPDATE
+    ----------------------------------------- */
 
     let existingIndex = -1;
 
@@ -2633,7 +2748,7 @@
 
     if (type === 'board' && existingIndex < 0) {
       existingIndex = db[list].findIndex(
-        item => item.personId === values.personId
+        item => String(item.personId || '') === values.personId
       );
     }
 
@@ -2740,6 +2855,100 @@
      PUBLIC MODULE API
   ========================================= */
 
+  function getBoardMembers() {
+    return boardRecords().map(({ person, personId, appointment, relationshipActive }) => ({
+      id: personId,
+      personId,
+      name: fullName(person),
+      email: person.email || '',
+      phone: person.phone || '',
+      department: person.department || '',
+      personnelStatus: person.status || '',
+      relationshipActive,
+
+      appointment: appointment ? {
+        id: appointment.id,
+        position: boardPositionLabel(appointment),
+        positionCode: appointment.category,
+        classification: boardClassification(appointment),
+        appointed: appointment.appointed || '',
+        termEnd: appointment.termEnd || '',
+        status: appointment.status || ''
+      } : null,
+
+      ownership: ownershipSummaryForPerson(personId),
+
+      photo:
+        window.NEMSPeople?.getPersonPhoto?.(person) || ''
+    }));
+  }
+
+  function getLinkedMembers() {
+    const mapPerson = person => {
+      const id = personIdOf(person);
+
+      return {
+        id,
+        personId: id,
+        name: fullName(person),
+        email: person.email || '',
+        phone: person.phone || '',
+        department: person.department || '',
+        status: person.status || '',
+        photo:
+          window.NEMSPeople?.getPersonPhoto?.(person) || ''
+      };
+    };
+
+    return {
+      directors: directors().map(mapPerson),
+      shareholders: shareholders().map(mapPerson),
+      boardMembers: getBoardMembers()
+    };
+  }
+
+  function getOwnershipEntries() {
+    return db.ownershipEntries.map(entry => {
+      const person = personById(entry.personId);
+
+      return {
+        ...entry,
+        person: person ? {
+          id: personIdOf(person),
+          personId: personIdOf(person),
+          name: fullName(person)
+        } : null
+      };
+    });
+  }
+
+  function getAppointments() {
+    return db.appointments.map(appointment => {
+      const person = personById(appointment.personId);
+
+      return {
+        ...appointment,
+        person: person ? {
+          id: personIdOf(person),
+          personId: personIdOf(person),
+          name: fullName(person)
+        } : null
+      };
+    });
+  }
+
+  function getHierarchy() {
+    const members = getBoardMembers();
+
+    return BOARD_POSITIONS.map(position => ({
+      ...position,
+      members: members.filter(member =>
+        member.appointment?.positionCode === position.value &&
+        member.appointment?.status === ACTIVE_APPOINTMENT_STATUS
+      )
+    }));
+  }
+
   window.NEMS_Governance = {
     render,
 
@@ -2784,88 +2993,44 @@
       };
     },
 
-    getBoardMembers() {
-      return boardRecords().map(({ person, appointment, relationshipActive }) => ({
-        id: person.id,
-        name: fullName(person),
-        email: person.email || '',
-        phone: person.phone || '',
-        department: person.department || '',
-        personnelStatus: person.status || '',
-        relationshipActive,
+    getBoardMembers,
+    getLinkedMembers,
+    getOwnershipEntries,
+    getAppointments,
+    getHierarchy,
 
-        appointment: appointment ? {
-          id: appointment.id,
-          position: boardPositionLabel(appointment),
-          positionCode: appointment.category,
-          classification: boardClassification(appointment),
-          appointed: appointment.appointed || '',
-          termEnd: appointment.termEnd || '',
-          status: appointment.status || ''
-        } : null,
+    /*
+     * Additional direct lookup helpers.
+     * These return copies and do not expose the internal database.
+     */
 
-        ownership: ownershipSummaryForPerson(person.id),
+    getPerson(personId) {
+      const person = personById(personId);
 
-        photo:
-          window.NEMSPeople?.getPersonPhoto?.(person) || ''
-      }));
-    },
+      if (!person) return null;
 
-    getLinkedMembers() {
-      const mapPerson = person => ({
-        id: person.id,
+      return {
+        personId: personIdOf(person),
         name: fullName(person),
         email: person.email || '',
         phone: person.phone || '',
         department: person.department || '',
         status: person.status || '',
+        relationships: Array.isArray(person.relationships)
+          ? [...person.relationships]
+          : [],
         photo:
           window.NEMSPeople?.getPersonPhoto?.(person) || ''
-      });
-
-      return {
-        directors: directors().map(mapPerson),
-        shareholders: shareholders().map(mapPerson),
-        boardMembers: this.getBoardMembers()
       };
     },
 
-    getOwnershipEntries() {
-      return db.ownershipEntries.map(entry => {
-        const person = personById(entry.personId);
-
-        return {
-          ...entry,
-          person: person ? {
-            id: person.id,
-            name: fullName(person)
-          } : null
-        };
-      });
+    getAppointmentForPerson(personId) {
+      const appointment = appointmentFor(personId);
+      return appointment ? clone(appointment) : null;
     },
 
-    getAppointments() {
-      return db.appointments.map(appointment => {
-        const person = personById(appointment.personId);
-
-        return {
-          ...appointment,
-          person: person ? {
-            id: person.id,
-            name: fullName(person)
-          } : null
-        };
-      });
-    },
-
-    getHierarchy() {
-      return BOARD_POSITIONS.map(position => ({
-        ...position,
-        members: this.getBoardMembers().filter(member =>
-          member.appointment?.positionCode === position.value &&
-          member.appointment?.status === ACTIVE_APPOINTMENT_STATUS
-        )
-      }));
+    getOwnershipForPerson(personId) {
+      return clone(ownershipEntriesFor(personId));
     },
 
     refresh: refreshFromPeople

@@ -1,552 +1,371 @@
 
-/* NEMS Activity & Notifications v1.0.0
-   Central activity feed for all NEMS modules.
-
-   Integrates with:
-   - NEMSCore.emit(module, action, detail, meta)
-   - NEMSPeople.people
-   - NEMSPeople.personProfileImage(person)
-   - NEMSPeople.getPersonPhoto(person)
-
-   Storage:
-   - nems-activity-demo-v1
-   - nems-activity-read-v1
-   - nems-activity-actor-v1
-
-   Important:
-   actorId = person who performed the action.
-   targetId = person affected by the action.
+/* NEMS Activity & Notifications v1.2.0
+   One activity source: NEMSCore.activity().
+   Notifications show one All section only.
+   Supports timestamp aliases across NEMS modules.
 */
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "nems-activity-demo-v1";
+  const PANEL_ID = "nems-notification-panel";
   const READ_KEY = "nems-activity-read-v1";
   const ACTOR_KEY = "nems-activity-actor-v1";
-  const MAX_RECORDS = 100;
+  const MAX_ITEMS = 100;
 
-  let records = loadRecords();
-  let readIds = loadReadIds();
-  let currentActorId = loadCurrentActor();
   let panelOpen = false;
-  let showAll = false;
-  let activeFilter = "All";
+  let readIds = readJSON(READ_KEY, []);
+  if (!Array.isArray(readIds)) readIds = [];
+  let currentActorId = readJSON(ACTOR_KEY, "");
+  let refreshQueued = false;
 
-  const icon = (name) =>
+  const icon = name =>
     `https://api.iconify.design/lucide/${name}.svg?color=%238b929e`;
 
-  function safeRead(key, fallback) {
+  function readJSON(key, fallback) {
     try {
       const value = localStorage.getItem(key);
-      return value ? JSON.parse(value) : fallback;
+      return value == null ? fallback : JSON.parse(value);
     } catch (error) {
-      console.warn("[NEMS Activity] Could not read storage:", error);
+      console.warn(`[NEMS Activity] Could not read ${key}`, error);
       return fallback;
     }
   }
 
-  function safeWrite(key, value) {
+  function writeJSON(key, value) {
     try {
       localStorage.setItem(key, JSON.stringify(value));
       return true;
     } catch (error) {
-      console.error("[NEMS Activity] Could not save data:", error);
+      console.error(`[NEMS Activity] Could not write ${key}`, error);
       return false;
     }
   }
 
-  function loadRecords() {
-    const value = safeRead(STORAGE_KEY, []);
-    return Array.isArray(value) ? value : [];
-  }
-
-  function loadReadIds() {
-    const value = safeRead(READ_KEY, []);
-    return Array.isArray(value) ? value : [];
-  }
-
-  function loadCurrentActor() {
-    const value = safeRead(ACTOR_KEY, "");
-    return typeof value === "string" ? value : "";
-  }
-
-  function persist() {
-    safeWrite(STORAGE_KEY, records.slice(0, MAX_RECORDS));
-    safeWrite(READ_KEY, readIds);
-  }
-
   function escapeHTML(value) {
-    return String(value == null ? "" : value)
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;")
-      .replace(/'/g, "&#039;");
+    return String(value == null ? "" : value).replace(/[&<>"']/g, char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char]));
   }
 
-  function getPeople() {
-    const api = window.NEMSPeople;
-    if (!api) return [];
-
+  function people() {
     try {
-      const people = api.people;
-      if (Array.isArray(people)) return people;
-      if (typeof people === "function") {
-        const result = people();
-        return Array.isArray(result) ? result : [];
-      }
-    } catch (error) {
-      console.warn("[NEMS Activity] Could not resolve People & HR records.", error);
+      const value = window.NEMSPeople?.people;
+      return Array.isArray(value) ? value : [];
+    } catch (_) {
+      return [];
     }
+  }
 
-    return [];
+  function personById(id) {
+    if (!id) return null;
+    return people().find(person => String(person.id) === String(id)) || null;
   }
 
   function personName(person) {
     if (!person) return "";
-
-    const fullName = [
-      person.firstName,
-      person.middleName,
-      person.lastName
-    ].filter(Boolean).join(" ").trim();
-
-    return (
-      person.fullName ||
+    return person.fullName ||
       person.name ||
-      person.displayName ||
-      fullName ||
-      person.employeeName ||
-      ""
-    );
-  }
-
-  function findPerson(personId) {
-    if (!personId) return null;
-
-    return getPeople().find(
-      person => String(person.id) === String(personId)
-    ) || null;
-  }
-
-  function findPersonByName(name) {
-    if (!name) return null;
-
-    const normalized = String(name).trim().toLowerCase();
-
-    return getPeople().find(person =>
-      personName(person).trim().toLowerCase() === normalized
-    ) || null;
+      [person.firstName, person.middleName, person.lastName]
+        .filter(Boolean).join(" ").trim();
   }
 
   function personPhoto(person) {
     if (!person) return "";
-
-    const api = window.NEMSPeople;
-
     try {
-      if (typeof api?.personProfileImage === "function") {
-        const result = api.personProfileImage(person);
-        if (typeof result === "string" && result.trim()) return result;
-      }
-
-      if (typeof api?.getPersonPhoto === "function") {
-        const result = api.getPersonPhoto(person);
-        if (typeof result === "string" && result.trim()) return result;
-      }
-    } catch (error) {
-      console.warn("[NEMS Activity] Profile image lookup failed.", error);
+      return window.NEMSPeople?.getPersonPhoto?.(person) ||
+        person.profileImage ||
+        person.profilePhoto ||
+        person.photo ||
+        person.avatar ||
+        "";
+    } catch (_) {
+      return "";
     }
-
-    return (
-      person.profileImage ||
-      person.profilePhoto ||
-      person.photo ||
-      person.avatar ||
-      person.image ||
-      ""
-    );
   }
 
-  function resolveIdentity(record) {
-    let actor = record.actorId
-      ? findPerson(record.actorId)
-      : null;
+  function initials(name) {
+    return String(name || "NEMS")
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(part => part[0])
+      .join("")
+      .toUpperCase();
+  }
 
-    if (!actor && record.actor) {
-      actor = findPersonByName(record.actor);
+  function avatar(name, photo, className) {
+    const safeName = escapeHTML(name || "NEMS Operator");
+    const safePhoto = escapeHTML(photo || "");
+
+    return `<span class="${className}${safePhoto ? " has-photo" : ""}">
+      ${safePhoto
+        ? `<img src="${safePhoto}" alt="${safeName}" loading="lazy" onerror="this.remove();this.parentElement.classList.remove('has-photo')">`
+        : ""}
+      <span class="nems-avatar-fallback">${escapeHTML(initials(name))}</span>
+    </span>`;
+  }
+
+  function records() {
+    try {
+      const list = window.NEMSCore?.activity?.();
+
+      if (!Array.isArray(list)) return [];
+
+      return list
+        .slice()
+        .sort((a, b) => {
+          const aTime = timestampValue(a);
+          const bTime = timestampValue(b);
+
+          return (bTime || 0) - (aTime || 0);
+        })
+        .slice(0, MAX_ITEMS);
+    } catch (error) {
+      console.warn(
+        "[NEMS Activity] Could not read the NEMS activity stream.",
+        error
+      );
+      return [];
+    }
+  }
+
+  /*
+   * Normalize timestamp formats used by different NEMS modules.
+   *
+   * Supported:
+   * at, createdAt, updatedAt, timestamp, date, time,
+   * occurredAt, created_at, eventAt.
+   */
+  function timestampValue(record) {
+    if (!record || typeof record !== "object") return null;
+
+    const candidates = [
+      record.at,
+      record.createdAt,
+      record.updatedAt,
+      record.timestamp,
+      record.date,
+      record.time,
+      record.occurredAt,
+      record.created_at,
+      record.eventAt
+    ];
+
+    for (const candidate of candidates) {
+      if (candidate === null || candidate === undefined || candidate === "") {
+        continue;
+      }
+
+      let date;
+
+      if (typeof candidate === "number") {
+        // Accept Unix timestamps in seconds or milliseconds.
+        date = new Date(
+          candidate < 100000000000 ? candidate * 1000 : candidate
+        );
+      } else if (typeof candidate === "string") {
+        const value = candidate.trim();
+        if (!value) continue;
+
+        // Numeric timestamp strings.
+        if (/^\d{10,13}$/.test(value)) {
+          const numeric = Number(value);
+          date = new Date(
+            numeric < 100000000000 ? numeric * 1000 : numeric
+          );
+        } else {
+          date = new Date(value);
+        }
+      } else if (candidate instanceof Date) {
+        date = candidate;
+      }
+
+      if (date && !Number.isNaN(date.getTime())) {
+        return date.getTime();
+      }
     }
 
-    let target = record.targetId
-      ? findPerson(record.targetId)
-      : null;
+    return null;
+  }
+
+  function normalizedTimestamp(record) {
+    const value = timestampValue(record);
+    return value === null ? "" : new Date(value).toISOString();
+  }
+
+  function resolveRecord(record) {
+    const actor = personById(record.actorId) ||
+      (record.actor
+        ? people().find(
+            p => personName(p).toLowerCase() ===
+              String(record.actor).toLowerCase()
+          )
+        : null);
+
+    const target = personById(
+      record.targetId ||
+      record.subjectId ||
+      (record.module === "People & HR" ? record.entityId : "")
+    );
+
+    const actorName = personName(actor) ||
+      record.actor ||
+      "NEMS Operator";
 
     return {
       actor,
       target,
+      actorName,
       actorId: actor?.id || record.actorId || "",
-      actorName: personName(actor) || record.actor || "NEMS Operator",
       actorPhoto: personPhoto(actor),
-      actorPersonnelId: actor?.id || record.actorId || "",
       targetName: personName(target),
-      targetPhoto: personPhoto(target),
-      targetPersonnelId: target?.id || record.targetId || ""
+      targetPhoto: personPhoto(target)
     };
   }
 
-  function initials(name) {
-    const parts = String(name || "NEMS")
-      .trim()
-      .split(/\s+/)
-      .filter(Boolean);
-
-    return parts.slice(0, 2).map(part => part[0]).join("").toUpperCase();
-  }
-
-  function avatarMarkup(name, photo, className) {
-    const safeName = escapeHTML(name || "NEMS Operator");
-    const safePhoto = escapeHTML(photo || "");
-
-    if (safePhoto) {
-      return `
-        <span class="${className} has-photo">
-          <img
-            src="${safePhoto}"
-            alt="${safeName}"
-            loading="lazy"
-            onerror="this.parentElement.classList.remove('has-photo');this.remove();"
-          >
-          <span class="nems-avatar-fallback">${escapeHTML(initials(name))}</span>
-        </span>
-      `;
-    }
-
-    return `
-      <span class="${className}">
-        <span class="nems-avatar-fallback">${escapeHTML(initials(name))}</span>
-      </span>
-    `;
-  }
-
-  function formatTime(value) {
+  function relativeTime(value) {
     if (!value) return "Time unavailable";
 
     const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "Time unavailable";
 
-    return new Intl.DateTimeFormat("en-KE", {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true
-    }).format(date);
-  }
+    if (Number.isNaN(date.getTime())) {
+      return "Time unavailable";
+    }
 
-  function relativeTime(value) {
-    if (!value) return "";
-
-    const date = new Date(value);
-    if (Number.isNaN(date.getTime())) return "";
-
-    const seconds = Math.max(0, Math.floor((Date.now() - date.getTime()) / 1000));
+    const seconds = Math.max(
+      0,
+      Math.floor((Date.now() - date.getTime()) / 1000)
+    );
 
     if (seconds < 60) return "Just now";
     if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
     if (seconds < 86400) return `${Math.floor(seconds / 3600)} hr ago`;
     if (seconds < 604800) return `${Math.floor(seconds / 86400)} days ago`;
 
-    return formatTime(value);
+    return new Intl.DateTimeFormat("en-KE", {
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    }).format(date);
   }
 
-  function normalizeRecord(source, meta = {}) {
-    const actorId =
-      meta.actorId ||
-      source.actorId ||
-      currentActorId ||
-      "";
-
-    const actorPerson = actorId ? findPerson(actorId) : null;
-    const actorByName = !actorPerson && (meta.actor || source.actor)
-      ? findPersonByName(meta.actor || source.actor)
-      : null;
-
-    const resolvedActor = actorPerson || actorByName;
-
-    const moduleName = source.module || "System";
-    const action = source.action || "Workspace updated";
-    const entityId = meta.entityId || source.entityId || "";
-
-    let targetId =
-      meta.targetId ||
-      meta.subjectId ||
-      source.targetId ||
-      source.subjectId ||
-      "";
-
-    // Existing People & HR profile events use entityId for the affected
-    // employee. Do not treat every entityId as a person automatically.
-    if (
-      !targetId &&
-      moduleName === "People & HR" &&
-      /employee|profile|personnel/i.test(action)
-    ) {
-      targetId = entityId;
-    }
-
-    const actorName =
-      personName(resolvedActor) ||
-      meta.actor ||
-      source.actor ||
-      "NEMS Operator";
-
-    return {
-      id: source.id || `ACT-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      module: moduleName,
-      action,
-      detail: source.detail || source.description || "",
-      at: source.at || source.timestamp || new Date().toISOString(),
-      actor: actorName,
-      actorId: resolvedActor?.id || actorId || "",
-      targetId,
-      entityId,
-      department: meta.department || source.department || "",
-      entityType: meta.entityType || source.entityType || "",
-      severity: meta.severity || source.severity || "normal",
-      link: meta.link || source.link || ""
-    };
+  function isRead(id) {
+    return readIds.includes(id);
   }
 
-  function add(source, meta = {}) {
-    if (!source || typeof source !== "object") return null;
-
-    const record = normalizeRecord(source, meta);
-
-    // Prevent duplicate insertion if a module emits the same event twice.
-    if (records.some(item => item.id === record.id)) {
-      return records.find(item => item.id === record.id);
-    }
-
-    records.unshift(record);
-    records = records.slice(0, MAX_RECORDS);
-    persist();
-
-    renderAll();
-
-    window.dispatchEvent(new CustomEvent("nems:activity-updated", {
-      detail: record
-    }));
-
-    return record;
+  function unreadCount(list = records()) {
+    return list.filter(item => !isRead(item.id)).length;
   }
 
-  function setCurrentActor(personId) {
-    currentActorId = personId ? String(personId) : "";
-    safeWrite(ACTOR_KEY, currentActorId);
-    return currentActorId;
-  }
+  function activityItem(record, compact = false) {
+    const identity = resolveRecord(record);
+    const timestamp = normalizedTimestamp(record);
 
-  function clearCurrentActor() {
-    currentActorId = "";
-    safeWrite(ACTOR_KEY, "");
-  }
+    const targetLabel = identity.targetName
+      ? `<span class="nems-activity-target">Related to ${escapeHTML(identity.targetName)}</span>`
+      : "";
 
-  function unreadCount() {
-    return records.filter(record => !readIds.includes(record.id)).length;
-  }
-
-  function markRead(id) {
-    if (!id || readIds.includes(id)) return;
-
-    readIds.push(id);
-    persist();
-    renderAll();
-  }
-
-  function markAllRead() {
-    readIds = records.map(record => record.id);
-    persist();
-    renderAll();
-  }
-
-  function removeRecord(id) {
-    records = records.filter(record => record.id !== id);
-    readIds = readIds.filter(item => item !== id);
-    persist();
-    renderAll();
-  }
-
-  function getModules() {
-    return ["All", ...new Set(records.map(record => record.module).filter(Boolean))];
-  }
-
-  function filteredRecords() {
-    if (activeFilter === "All") return records;
-
-    return records.filter(record => record.module === activeFilter);
-  }
-
-  function activityItemMarkup(record, compact = false) {
-    const identity = resolveIdentity(record);
-    const unread = !readIds.includes(record.id);
-    const targetText = identity.targetName
-      ? ` · For ${escapeHTML(identity.targetName)}`
+    const personnelId = identity.actorId
+      ? `<span class="nems-activity-personnel-id">${escapeHTML(identity.actorId)}</span>`
       : "";
 
     const detail = record.detail
-      ? `<div class="nems-activity-detail">${escapeHTML(record.detail)}${targetText}</div>`
-      : targetText
-        ? `<div class="nems-activity-detail">${targetText.slice(3)}</div>`
-        : "";
-
-    const targetAvatar = identity.targetName
-      ? avatarMarkup(
-          identity.targetName,
-          identity.targetPhoto,
-          "nems-activity-target-avatar"
-        )
+      ? `<div class="nems-activity-detail">${escapeHTML(record.detail)}</div>`
       : "";
 
-    return `
-      <article
-        class="nems-activity-item ${unread ? "is-unread" : ""} ${compact ? "is-compact" : ""}"
-        data-activity-id="${escapeHTML(record.id)}"
-      >
-        ${avatarMarkup(
-          identity.actorName,
-          identity.actorPhoto,
-          "nems-activity-avatar"
-        )}
-
-        <div class="nems-activity-content">
-          <div class="nems-activity-title-row">
-            <strong>${escapeHTML(record.action)}</strong>
-            ${unread ? '<span class="nems-activity-unread-dot"></span>' : ""}
-          </div>
-
-          <div class="nems-activity-meta">
-            <span>${escapeHTML(record.module)}</span>
-            <span>·</span>
-            <span>${escapeHTML(identity.actorName)}</span>
-            ${identity.actorPersonnelId
-              ? `<span>· ${escapeHTML(identity.actorPersonnelId)}</span>`
-              : ""}
-          </div>
-
-          ${detail}
-
-          <div class="nems-activity-time">${escapeHTML(relativeTime(record.at))}</div>
+    return `<article class="nems-activity-item${isRead(record.id) ? "" : " is-unread"}${compact ? " is-compact" : ""}"
+      data-activity-id="${escapeHTML(record.id || "")}">
+      ${avatar(identity.actorName, identity.actorPhoto, "nems-activity-avatar")}
+      <div class="nems-activity-content">
+        <div class="nems-activity-title-row">
+          <strong>${escapeHTML(record.action || "Company activity")}</strong>
+          ${isRead(record.id) ? "" : '<span class="nems-activity-unread-dot" aria-label="Unread"></span>'}
         </div>
-
-        ${targetAvatar}
-      </article>
-    `;
+        <div class="nems-activity-meta">
+          <span>${escapeHTML(record.module || "NEMS")}</span>
+          <span>·</span>
+          <span>${escapeHTML(identity.actorName)}</span>
+          ${personnelId ? `<span>·</span>${personnelId}` : ""}
+        </div>
+        ${detail}
+        ${targetLabel}
+        <time class="nems-activity-time" datetime="${escapeHTML(timestamp)}">${escapeHTML(relativeTime(timestamp))}</time>
+      </div>
+    </article>`;
   }
 
-  /* ---------------------------------------------------------
-     NOTIFICATION BELL
-     --------------------------------------------------------- */
-
-  function ensureNotificationPanel() {
-    let panel = document.getElementById("nems-notification-panel");
+  function ensurePanel() {
+    let panel = document.getElementById(PANEL_ID);
     if (panel) return panel;
 
     panel = document.createElement("section");
-    panel.id = "nems-notification-panel";
+    panel.id = PANEL_ID;
     panel.className = "nems-notification-panel";
+    panel.setAttribute("role", "dialog");
     panel.setAttribute("aria-label", "Notifications");
     panel.hidden = true;
-
     document.body.appendChild(panel);
+
     return panel;
   }
 
   function positionPanel() {
     const button = document.getElementById("notifications");
-    const panel = document.getElementById("nems-notification-panel");
+    const panel = document.getElementById(PANEL_ID);
 
     if (!button || !panel) return;
 
     const rect = button.getBoundingClientRect();
-    const panelWidth = Math.min(390, window.innerWidth - 24);
+    const width = Math.min(420, Math.max(280, window.innerWidth - 24));
+    const left = Math.max(
+      12,
+      Math.min(rect.right - width, window.innerWidth - width - 12)
+    );
+    const top = Math.max(
+      12,
+      Math.min(rect.bottom + 10, window.innerHeight - 220)
+    );
 
-    let left = rect.right - panelWidth;
-    left = Math.max(12, Math.min(left, window.innerWidth - panelWidth - 12));
-
-    panel.style.top = `${Math.max(12, rect.bottom + 10)}px`;
+    panel.style.width = `${width}px`;
     panel.style.left = `${left}px`;
-    panel.style.width = `${panelWidth}px`;
+    panel.style.top = `${top}px`;
+    panel.style.maxHeight = `${Math.max(160, window.innerHeight - top - 12)}px`;
   }
 
-  function renderNotificationPanel() {
-    const panel = ensureNotificationPanel();
-    const list = filteredRecords();
-    const visible = showAll ? list : list.slice(0, 8);
-    const modules = getModules();
+  function renderPanel() {
+    const panel = ensurePanel();
+    const list = records();
 
     panel.innerHTML = `
-      <div class="nems-notification-header">
-        <div>
+      <header class="nems-notification-header">
+        <div class="nems-notification-heading">
           <strong>Notifications</strong>
-          <span>${unreadCount()} unread</span>
+          <span>${unreadCount(list)} unread</span>
         </div>
-
         <div class="nems-notification-header-actions">
-          <button type="button" data-activity-action="mark-all">
-            Mark all read
-          </button>
-          <button
-            type="button"
-            class="nems-notification-close"
-            data-activity-action="close"
-            aria-label="Close notifications"
-          >
+          <button type="button" data-activity-action="mark-all">Mark all read</button>
+          <button type="button" class="nems-notification-close" data-activity-action="close" aria-label="Close notifications">
             <img src="${icon("x")}" alt="" aria-hidden="true">
           </button>
         </div>
-      </div>
-
-      <div class="nems-notification-filters">
-        ${modules.map(module => `
-          <button
-            type="button"
-            class="${activeFilter === module ? "active" : ""}"
-            data-activity-filter="${escapeHTML(module)}"
-          >
-            ${escapeHTML(module)}
-          </button>
-        `).join("")}
-      </div>
-
+      </header>
+      <div class="nems-notification-section"><span>All</span></div>
       <div class="nems-notification-list">
-        ${visible.length
-          ? visible.map(record => activityItemMarkup(record, true)).join("")
-          : `
-            <div class="nems-activity-empty">
-              <strong>No activity to show</strong>
-              <span>Updates from across NEMS will appear here.</span>
-            </div>
-          `}
-      </div>
-
-      ${list.length > 8 ? `
-        <button
-          type="button"
-          class="nems-notification-view-all"
-          data-activity-action="toggle-all"
-        >
-          ${showAll ? "Show recent activity" : "View all activity"}
-        </button>
-      ` : ""}
-    `;
-
-    else if (action === "open") {
-  activeFilter = "All";
-  showAll = true;
-  togglePanel(true);
-}
+        ${list.length
+          ? list.map(item => activityItem(item, true)).join("")
+          : `<div class="nems-activity-empty">
+              <strong>No notifications yet</strong>
+              <span>Company activity will appear here when a NEMS record is created or updated.</span>
+            </div>`}
+      </div>`;
 
     panel.hidden = !panelOpen;
+
     if (panelOpen) positionPanel();
   }
 
@@ -563,156 +382,108 @@
     }
 
     const count = unreadCount();
+
     badge.textContent = count > 99 ? "99+" : String(count);
     badge.hidden = count === 0;
 
+    button.setAttribute("aria-expanded", String(panelOpen));
     button.setAttribute(
       "aria-label",
       count ? `Notifications, ${count} unread` : "Notifications"
     );
-
-    const indicator = button.querySelector("i");
-    if (indicator) indicator.hidden = count === 0;
-  }
-
-  function togglePanel(force) {
-    panelOpen = typeof force === "boolean" ? force : !panelOpen;
-
-    if (panelOpen) {
-      renderNotificationPanel();
-      ensureNotificationPanel().hidden = false;
-      positionPanel();
-    } else {
-      const panel = document.getElementById("nems-notification-panel");
-      if (panel) panel.hidden = true;
-    }
-  }
-
-  /* ---------------------------------------------------------
-     DASHBOARD OPERATIONAL PULSE
-     --------------------------------------------------------- */
-
-  function renderFeed(container, options = {}) {
-    if (!container) return;
-
-    const limit = Number(options.limit) || 6;
-    const list = records.slice(0, limit);
-
-    container.innerHTML = list.length
-      ? list.map(record => activityItemMarkup(record)).join("")
-      : `
-     <div
-  id="company-activity-feed"
-  data-nems-activity-feed
-  data-activity-limit="6"
-></div>
-      `;
   }
 
   function renderDashboardFeed() {
-    const containers = document.querySelectorAll(
-      "[data-nems-activity-feed], #company-activity-feed"
+    const container = document.querySelector(
+      "#page-content .activity-list"
     );
 
-    containers.forEach(container => {
-      renderFeed(container, {
-        limit: Number(container.dataset.activityLimit) || 6
-      });
-    });
+    if (!container) return;
+
+    const list = records().slice(0, 6);
+
+    container.innerHTML = list.length
+      ? list.map(item => activityItem(item, false)).join("")
+      : `<div class="nems-activity-empty">
+          <strong>No company activity yet</strong>
+          <span>New records and updates will appear here.</span>
+        </div>`;
   }
 
-  function renderAll() {
+  function render() {
     renderBell();
-    renderNotificationPanel();
+    renderPanel();
     renderDashboardFeed();
   }
 
-  /* ---------------------------------------------------------
-     EVENT INTEGRATION
-     --------------------------------------------------------- */
-
-  function connectNEMSCore() {
-    const core = window.NEMSCore;
-    if (!core || typeof core.emit !== "function") return;
-
-    if (core.emit.__nemsActivityWrapped) return;
-
-    const originalEmit = core.emit.bind(core);
-
-    function wrappedEmit(moduleName, action, detail, meta = {}) {
-      const result = originalEmit(moduleName, action, detail, meta);
-
-      const source = result && typeof result === "object"
-        ? result
-        : {
-            module: moduleName,
-            action,
-            detail,
-            at: new Date().toISOString(),
-            actor: meta.actor || "NEMS Operator",
-            entityId: meta.entityId || ""
-          };
-
-      add(source, meta);
-      return result;
-    }
-
-    wrappedEmit.__nemsActivityWrapped = true;
-    wrappedEmit.__nemsOriginal = originalEmit;
-
-    core.emit = wrappedEmit;
+  function open(force) {
+    panelOpen = typeof force === "boolean" ? force : !panelOpen;
+    render();
   }
 
-  function bindEvents() {
+  function markRead(id) {
+    if (!id || isRead(id)) return;
+
+    readIds.push(id);
+    writeJSON(READ_KEY, readIds);
+    render();
+  }
+
+  function markAllRead() {
+    readIds = records().map(item => item.id).filter(Boolean);
+    writeJSON(READ_KEY, readIds);
+    render();
+  }
+
+  function setCurrentActor(personId) {
+    currentActorId = personId ? String(personId) : "";
+    writeJSON(ACTOR_KEY, currentActorId);
+    return currentActorId;
+  }
+
+  function bind() {
     document.addEventListener("click", event => {
-      const bell = event.target.closest("#notifications");
+      const target = event.target instanceof Element
+        ? event.target
+        : event.target?.parentElement;
+
+      if (!target) return;
+
+      const bell = target.closest("#notifications");
 
       if (bell) {
         event.preventDefault();
+        event.stopImmediatePropagation();
+        open();
+        return;
+      }
+
+      const action = target.closest("[data-activity-action]");
+
+      if (action) {
+        event.preventDefault();
         event.stopPropagation();
-        togglePanel();
-        return;
-      }
 
-      const actionButton = event.target.closest("[data-activity-action]");
-
-      if (actionButton) {
-        const action = actionButton.dataset.activityAction;
-
-        if (action === "close") {
-          togglePanel(false);
-        } else if (action === "mark-all") {
-          markAllRead();
-        } else if (action === "toggle-all") {
-          showAll = !showAll;
-          renderNotificationPanel();
-        }
+        if (action.dataset.activityAction === "close") open(false);
+        if (action.dataset.activityAction === "mark-all") markAllRead();
 
         return;
       }
 
-      const filterButton = event.target.closest("[data-activity-filter]");
+      const item = target.closest("[data-activity-id]");
 
-      if (filterButton) {
-        activeFilter = filterButton.dataset.activityFilter;
-        showAll = false;
-        renderNotificationPanel();
+      if (item) {
+        markRead(item.dataset.activityId);
         return;
       }
 
-      const activityItem = event.target.closest("[data-activity-id]");
-
-      if (activityItem) {
-        markRead(activityItem.dataset.activityId);
-        return;
+      if (panelOpen && !target.closest(`#${PANEL_ID}`)) {
+        open(false);
       }
+    }, true);
 
-      if (
-        panelOpen &&
-        !event.target.closest("#nems-notification-panel")
-      ) {
-        togglePanel(false);
-      }
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && panelOpen) open(false);
     });
 
     window.addEventListener("resize", () => {
@@ -723,72 +494,63 @@
       if (panelOpen) positionPanel();
     }, true);
 
+    window.addEventListener("nems:event", scheduleRender);
+    window.addEventListener("nems:state-change", scheduleRender);
+    window.addEventListener("nems:people-updated", scheduleRender);
+    window.addEventListener("nems:profile-photo-updated", scheduleRender);
+
     window.addEventListener("storage", event => {
-      if (event.key === STORAGE_KEY) {
-        records = loadRecords();
-        renderAll();
+      if (event.key === "nems-integration-demo-v1") {
+        scheduleRender();
       }
 
       if (event.key === READ_KEY) {
-        readIds = loadReadIds();
-        renderAll();
+        readIds = readJSON(READ_KEY, []);
+        scheduleRender();
       }
 
       if (event.key === ACTOR_KEY) {
-        currentActorId = loadCurrentActor();
+        currentActorId = readJSON(ACTOR_KEY, "");
       }
     });
-
-    window.addEventListener("nems:people-updated", renderAll);
-    window.addEventListener("nems:state-change", renderAll);
   }
 
-  /* ---------------------------------------------------------
-     PUBLIC API
-     --------------------------------------------------------- */
+  function scheduleRender() {
+    if (refreshQueued) return;
+
+    refreshQueued = true;
+
+    requestAnimationFrame(() => {
+      refreshQueued = false;
+      render();
+    });
+  }
 
   window.NEMSActivity = {
-    version: "1.0.0",
-
-    add,
-    render: renderAll,
-    renderFeed,
-    getRecords: () => records.slice(),
+    version: "1.2.0",
+    render,
+    open,
+    refresh: render,
+    getRecords: records,
     getUnreadCount: unreadCount,
     markRead,
     markAllRead,
-    remove: removeRecord,
-
     setCurrentActor,
-    clearCurrentActor,
-    getCurrentActor: () => currentActorId,
-
-    refresh: () => {
-      records = loadRecords();
-      readIds = loadReadIds();
-      currentActorId = loadCurrentActor();
-      connectNEMSCore();
-      renderAll();
+    clearCurrentActor() {
+      setCurrentActor("");
+    },
+    getCurrentActor() {
+      return currentActorId;
     }
   };
 
-  function init() {
-    connectNEMSCore();
-    bindEvents();
-    renderAll();
-
-    // Connect again after other application modules initialize.
+  if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {
-      connectNEMSCore();
-      renderAll();
-    });
+      bind();
+      render();
+    }, { once: true });
+  } else {
+    bind();
+    render();
   }
-
-  init();
 })();
-
-open: () => {
-  activeFilter = "All";
-  showAll = true;
-  togglePanel(true);
-},

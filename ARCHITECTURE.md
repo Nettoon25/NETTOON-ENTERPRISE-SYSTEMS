@@ -33,6 +33,8 @@ The prototype publishes a browser `CustomEvent` named `nems:event`. Its `detail`
   detail: "Human-readable event description",
   at: "ISO-8601 timestamp",
   actor: "NEMS Operator",
+  actorId: "Optional personnel ID of the person performing the action",
+  targetId: "Optional personnel ID of the person affected",
   entityId: "Optional domain record ID",
   department: "Optional department name"
 }

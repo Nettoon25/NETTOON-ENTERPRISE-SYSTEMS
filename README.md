@@ -83,6 +83,25 @@ A local HTTP server is recommended instead of opening `index.html` directly beca
 
 The modules remain distinct owners of their domain records. The integration layer stores organizational directory data and a bounded activity feed; it does not become a second copy of People, Governance or Document Repository records.
 
+
+### Personnel photographs
+
+The personnel directory now uses the actual team photographs included at the project root for the matching personnel IDs:
+
+| Personnel ID | Profile asset |
+|---|---|
+| P-0001 | `FOUNDER.png` |
+| P-0002 | `Nasri.png` |
+| P-0005 | `ANNASTACIA II.jpeg` |
+| P-0007 | `JACKY.jpeg` |
+| P-0008 | `Arwkings.png` |
+| P-0009 | `Kiema.jpeg` |
+| P-0010 | `Edgar HR.jpeg` |
+
+These project assets are shared with everyone who receives the deployed project. People without a supplied photograph display initials instead of a stock/mock profile image. A photograph uploaded through the current People & HR editor is still stored in that browser's IndexedDB only; it does not synchronize to other users or devices.
+
+To make newly uploaded or replaced photographs globally persistent, NEMS needs an authenticated server endpoint and private object storage (for example, Cloudflare R2 or S3-compatible storage). The browser-only prototype does not contain that backend or its credentials, so this release does not claim cross-device upload synchronization.
+
 ## Important prototype limitations
 
 This is not a production document management or enterprise security system.
