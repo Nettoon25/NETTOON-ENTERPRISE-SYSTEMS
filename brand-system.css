@@ -586,8 +586,14 @@ body.dark :focus-visible {
     padding-bottom: 22px;
   }
 }
+/* =========================================================
+   NETTOON — SIDEBAR BRAND SYSTEM
+   Active tab:
+   Light mode: Grey
+   Dark mode: #111110
+   ========================================================= */
 
-/* Higher-specificity sidebar rules replace legacy theme declarations. */
+/* Brand */
 .sidebar .brand {
   color: var(--ink);
 }
@@ -600,6 +606,7 @@ body.dark :focus-visible {
   color: var(--muted);
 }
 
+/* Navigation items */
 .sidebar .nav-item {
   color: #4b4845;
 }
@@ -608,21 +615,25 @@ body.dark :focus-visible {
   color: #77736f;
 }
 
+/* Hover */
 .sidebar .nav-item:hover {
   background: rgba(9, 9, 9, .045);
   color: var(--ink);
 }
 
+/* Active tab — Light mode */
 .sidebar .nav-item.active {
-  background: rgba(227, 38, 46, .09);
-  color: var(--brand-red);
-  box-shadow: inset 3px 0 var(--brand-red);
+  background: #e5e5e5;
+  color: #090909;
+  box-shadow: none;
+  border-radius: 0;
 }
 
 .sidebar .nav-item.active .nav-icon {
-  color: var(--brand-red);
+  color: #090909;
 }
 
+/* Help card */
 .sidebar .help-card {
   background: rgba(255, 255, 255, .55);
   border-color: rgba(9, 9, 9, .12);
@@ -632,6 +643,10 @@ body.dark :focus-visible {
 .sidebar .sidebar-user small {
   color: var(--muted);
 }
+
+/* =========================================================
+   DARK MODE
+   ========================================================= */
 
 body.dark .sidebar .brand,
 body.dark .sidebar .brand-copy strong,
@@ -653,22 +668,25 @@ body.dark .sidebar .nav-item .nav-icon {
   color: #aaa59b;
 }
 
+/* Hover */
 body.dark .sidebar .nav-item:hover {
   background: rgba(255, 255, 255, .07);
   color: #fff;
 }
 
+/* Active tab — Dark mode */
 body.dark .sidebar .nav-item.active {
-  background: rgba(227, 38, 46, .16);
-  color: #fff;
-  box-shadow: inset 3px 0 var(--brand-red);
+  background:  rgba(255, 255, 255, .045)!important;
+  color: #f9f7ef;
+  box-shadow: none !important;
+  border-radius: 0;
 }
 
-body.dark .sidebar .nav-item.active .nav-icon,
-body.dark .sidebar .help-icon {
+body.dark .sidebar .nav-item.active .nav-icon {
   color: var(--brand-yellow);
 }
 
+/* Help card */
 body.dark .sidebar .help-card {
   background: rgba(255, 255, 255, .045);
   border-color: rgba(255, 255, 255, .14);
@@ -678,6 +696,7 @@ body.dark .sidebar .help-card p,
 body.dark .sidebar .sidebar-user small {
   color: #aaa59b;
 }
+
 
 /* ================================================================
    NETTOON FOOTER-COLOUR CONTAINERS
@@ -1220,4 +1239,84 @@ body.dark :is(
     [class*="Modal"]:not([class*="Overlay"]):not([class*="Backdrop"])
 ) :is(input, textarea)::placeholder {
     color: #b8b3a8 !important;
+}
+
+
+/* =========================================================
+   NETTOON — PROTOTYPE ENVIRONMENT STRIP
+   Dark mode: official container background #111110
+   ========================================================= */
+
+html[data-theme="dark"] .prototype-strip,
+body.dark .prototype-strip {
+    background-color: #111110 !important;
+    color: #f9f7ef !important;
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Notice heading */
+html[data-theme="dark"] .prototype-strip strong,
+body.dark .prototype-strip strong {
+    color: #f9f7ef !important;
+}
+
+/* Notice description */
+html[data-theme="dark"] .prototype-strip > span:not(.prototype-dot),
+body.dark .prototype-strip > span:not(.prototype-dot) {
+    color: #b8b3a8 !important;
+}
+
+/* Status indicator */
+html[data-theme="dark"] .prototype-strip .prototype-dot,
+body.dark .prototype-strip .prototype-dot {
+    background-color: #ffd629 !important;
+}
+
+/* Dismiss button */
+html[data-theme="dark"] .prototype-strip button,
+body.dark .prototype-strip button {
+    color: #f9f7ef !important;
+    background: transparent !important;
+    border-color: transparent !important;
+}
+
+
+/* =========================================================
+   NETTOON — PEOPLE & HR SUMMARY METRIC CARDS
+   Border radius: 12px
+   ========================================================= */
+
+#page-content :is(
+    .people-metric,
+    .people-stat-card,
+    .people-metric-card,
+    .people-summary-card,
+    .people-kpi-card
+) {
+    border-radius: 12px !important;
+}
+
+/* SEARCH INPUT — MATCH CONTAINER SURFACE */
+.search-input,
+.search-bar input,
+.search-container input,
+input[type="search"] {
+    background: var(--surface) !important;
+}
+
+/* NOTIFICATION AND THEME TOGGLE — TRANSPARENT BACKGROUNDS */
+.notification-btn,
+.notifications-btn,
+.theme-toggle,
+.theme-toggle-btn {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Keep icon backgrounds transparent as well */
+.notification-btn img,
+.notifications-btn img,
+.theme-toggle img,
+.theme-toggle-btn img {
+    background: transparent !important;
 }

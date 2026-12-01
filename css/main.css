@@ -3051,3 +3051,110 @@ html[data-theme="dark"] #page-content .sa-stat {
     border-color: rgba(255, 255, 255, 0.14) !important;
 }
 
+#page-content :is(
+    .people-metric,
+    .people-stat-card,
+    .people-metric-card,
+    .people-summary-card,
+    .people-kpi-card
+) {
+    border-radius: 12px !important;
+}
+
+/* =========================================================
+   NETTOON — GOVERNANCE SUMMARY METRIC CARDS
+   Border radius: 12px
+   ========================================================= */
+
+#page-content :is(
+    .gov-metric,
+    .gov-stat-card,
+    .gov-metric-card,
+    .gov-summary-card,
+    .gov-kpi-card
+) {
+    border-radius: 12px !important;
+}
+
+/* SEARCH INPUT — MATCH CONTAINER SURFACE */
+.search-input,
+.search-bar input,
+.search-container input,
+input[type="search"] {
+    background: var(--surface) !important;
+}
+
+/* NOTIFICATION AND THEME TOGGLE — TRANSPARENT BACKGROUNDS */
+.notification-btn,
+.notifications-btn,
+.theme-toggle,
+.theme-toggle-btn {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Keep icon backgrounds transparent as well */
+.notification-btn img,
+.notifications-btn img,
+.theme-toggle img,
+.theme-toggle-btn img {
+    background: transparent !important;
+}
+/* SIDEBAR OPERATOR PROFILE IMAGE — FORCE CIRCULAR SHAPE */
+.sidebar .sidebar-user .sidebar-user-avatar {
+    display: block !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    max-width: 40px !important;
+    max-height: 40px !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    flex: 0 0 40px !important;
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+.sidebar .sidebar-user .sidebar-user-avatar img#sidebar-user-avatar-img {
+    display: block !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    max-width: 40px !important;
+    max-height: 40px !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    border-radius: 50% !important;
+    overflow: hidden !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+
+/* SIDEBAR LOGOUT BUTTON */
+.sidebar-logout {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    margin-top: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.sidebar-logout img {
+    width: 17px;
+    height: 17px;
+}
+
+.sidebar-logout:hover {
+    background: var(--surface-2);
+}
